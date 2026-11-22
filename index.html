@@ -256,6 +256,7 @@ button:active{opacity:.75}
   <button onclick="showPage('itinerary')">📅 Travel Itinerary</button>
   <button onclick="showPage('excursions')">🏝️ Excursions</button>
   <button onclick="showPage('reminders')">🔔 Reminders</button>
+   <button onclick="showPage('documents')">🔐 Travel Documents & Emergency Info</button>
   <button onclick="showPage('tracker')">⏱️ Time Tracker</button>
   <button onclick="showPage('booking')">🌴 Book Your Vacation</button>
   <button onclick="openShare()">📤 Share & Export</button>
@@ -489,6 +490,44 @@ button:active{opacity:.75}
   </div>
 </section>
 
+
+<section id="documents" class="page">
+ <div class="card"><h2>🔐 Travel Documents & Emergency Info</h2>
+ <p class="small">Your document vault is encrypted on this device. Set a strong passphrase and keep it safe: it cannot be recovered. Documents do not sync between devices. Offline access works after this site has been cached and this device retains its browser data.</p>
+ <div id="vaultLocked">
+  <label for="vaultPass">Vault passphrase (at least 8 characters)</label><input id="vaultPass" type="password" autocomplete="off" placeholder="Enter your private passphrase">
+  <button onclick="unlockVault()">🔓 Create / Unlock Vault</button><p id="vaultStatus" class="small" role="status"></p>
+ </div>
+ <div id="vaultOpen" hidden>
+  <div class="row"><button class="secondary" onclick="lockVault()">🔒 Lock Vault</button><button class="secondary" onclick="showDocumentForm()">+ Add Document</button></div>
+  <h3>Saved documents</h3><div id="documentList"></div>
+  <div id="documentForm" hidden>
+   <h3 id="documentFormTitle">Add travel document</h3>
+   <label>Traveler's name</label><input id="docTraveler" maxlength="120" placeholder="Name">
+   <label>Document type</label><select id="docType"><option>Passport</option><option>Driver's License / ID</option></select>
+   <label>Document number (optional)</label><input id="docNumber" autocomplete="off" maxlength="80">
+   <label>Issuing country or state</label><input id="docIssuer" maxlength="120">
+   <label>Issue date</label><input id="docIssued" type="date">
+   <label>Expiration date</label><input id="docExpires" type="date">
+   <label>Photo (passport page or front of ID)</label><input id="docFront" type="file" accept="image/*" capture="environment">
+   <label>Back of ID (optional)</label><input id="docBack" type="file" accept="image/*" capture="environment">
+   <p class="small">Photos are stored encrypted on this device, not uploaded to a server. Choose images smaller than 4 MB each.</p>
+   <div class="row"><button onclick="saveDocument()">Save Document</button><button class="secondary" onclick="cancelDocument()">Cancel</button></div>
+  </div>
+  <div id="documentViewer" hidden><h3>Document photos</h3><div id="documentPhotos"></div><button class="secondary" onclick="closeDocumentViewer()">Close photos</button></div>
+  <h3>🆘 Emergency Contacts & Travel Insurance</h3>
+  <label>Emergency contact name</label><input id="emName" maxlength="120">
+  <label>Relationship</label><input id="emRelation" maxlength="100">
+  <label>Emergency phone number</label><input id="emPhone" type="tel" maxlength="60">
+  <label>Additional emergency instructions</label><textarea id="emNotes"></textarea>
+  <label>Travel insurance provider</label><input id="emInsurer" maxlength="120">
+  <label>Insurance policy number</label><input id="emPolicy" maxlength="120">
+  <label>Insurance assistance phone</label><input id="emInsurancePhone" type="tel" maxlength="60">
+  <div class="row"><button onclick="saveEmergency()">Save Emergency Information</button><button class="secondary" onclick="shareEmergency()">Share Emergency Contact Only</button></div>
+  <p class="small">Emergency sharing includes only the contact name, relationship and phone number. It excludes documents, insurance policy numbers and notes.</p>
+ </div>
+ </div>
+</section>
 </main>
 
 <div id="shareMenu" class="share-menu" onclick="if(event.target===this)closeShare()">
@@ -621,6 +660,7 @@ function showPage(id){
   closeSidebar();
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="tracker")updateCountdown();
+   if(id!=="documents" && typeof lockVault==="function" && vaultKey)lockVault();
 }
 
 function renderTripSelect(){
@@ -1259,6 +1299,144 @@ function saveImage(){
     else alert("Could not create image.");
   },"image/png");
   closeShare();
+}
+
+
+const VAULT_DB="travelHelperEncryptedVaultV1";
+let vaultKey=null,vaultData=null,editingDoc=-1;
+const vaultFields=["Name","Relation","Phone","Notes","Insurer","Policy","InsurancePhone"];
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function vaultStore(mode,fn){
+ return new Promise((resolve,reject)=>{
+ const request=indexedDB.open(VAULT_DB,1);
+ request.onupgradeneeded=()=>request.result.createObjectStore("records");
+ request.onerror=()=>reject(request.error);
+ request.onsuccess=()=>{
+ const db=request.result,tx=db.transaction("records",mode),store=tx.objectStore("records");
+ const op=fn(store);op.onsuccess=()=>resolve(op.result);op.onerror=()=>reject(op.error);
+ tx.oncomplete=()=>db.close();
+ };
+ });
+}
+const getVault=()=>vaultStore("readonly",s=>s.get("vault"));
+const putVault=x=>vaultStore("readwrite",s=>s.put(x,"vault"));
+async function deriveVaultKey(pass,salt){
+ const base=await crypto.subtle.importKey("raw",encoder.encode(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptVault(data,key,salt){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,encoder.encode(JSON.stringify(data)));
+ return {salt:b64(salt),iv:b64(iv),cipher:b64(cipher)};
+}
+async function persistVault(){
+ if(!vaultKey||!vaultData)throw Error("Vault is locked");
+ const record=await getVault();
+ await putVault(await encryptVault(vaultData,vaultKey,unb64(record.salt)));
+}
+async function unlockVault(){
+ const status=$("vaultStatus"),pass=$("vaultPass").value;
+ if(!crypto.subtle||!indexedDB){status.textContent="Secure storage is unavailable in this browser.";return;}
+ if(pass.length<8){status.textContent="Enter a passphrase of at least 8 characters.";return;}
+ try{
+ let record=await getVault();
+ const salt=record?unb64(record.salt):crypto.getRandomValues(new Uint8Array(16));
+ const key=await deriveVaultKey(pass,salt);
+ let data;
+ if(record){
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(record.iv)},key,unb64(record.cipher));
+ data=JSON.parse(decoder.decode(plain));
+ }else{
+ data={documents:[],emergency:{}};
+ await putVault(await encryptVault(data,key,salt));
+ }
+ vaultKey=key;vaultData=data;$("vaultPass").value="";
+ $("vaultLocked").hidden=true;$("vaultOpen").hidden=false;
+ loadEmergency();renderDocuments();status.textContent="";
+ }catch(e){status.textContent="Unable to unlock. Check your passphrase or browser storage.";}
+}
+function lockVault(){
+ vaultKey=null;vaultData=null;editingDoc=-1;
+ $("vaultLocked").hidden=false;$("vaultOpen").hidden=true;
+ $("documentViewer").hidden=true;$("documentPhotos").replaceChildren();
+ $("documentForm").hidden=true;
+}
+function showDocumentForm(i=-1){
+ editingDoc=i;
+ const d=i>=0?vaultData.documents[i]:{};
+ $("documentFormTitle").textContent=i>=0?"Edit travel document":"Add travel document";
+ for(const [field,key] of [["docTraveler","traveler"],["docType","type"],["docNumber","number"],["docIssuer","issuer"],["docIssued","issued"],["docExpires","expires"]]){
+ $(field).value=d[key]|| (field==="docType"?"Passport":"");
+ }
+ $("docFront").value="";$("docBack").value="";
+ $("documentForm").hidden=false;$("documentViewer").hidden=true;
+}
+function cancelDocument(){$("documentForm").hidden=true;editingDoc=-1;}
+async function photoData(id){
+ const file=$(id).files[0];if(!file)return null;
+ if(!file.type.startsWith("image/")||file.size>4*1024*1024)throw Error("Choose an image under 4 MB.");
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Photo could not be read."));reader.readAsDataURL(file);});
+}
+async function saveDocument(){
+ if(!vaultData)return;
+ try{
+ const front=await photoData("docFront"),back=await photoData("docBack");
+ const old=editingDoc>=0?vaultData.documents[editingDoc]:{};
+ const d={...old,traveler:$("docTraveler").value.trim(),type:$("docType").value,number:$("docNumber").value.trim(),issuer:$("docIssuer").value.trim(),issued:$("docIssued").value,expires:$("docExpires").value,front:front||old.front||null,back:back||old.back||null};
+ if(!d.traveler)throw Error("Enter the traveler's name.");
+ const previous=structuredClone(vaultData);
+ if(editingDoc>=0)vaultData.documents[editingDoc]=d;else vaultData.documents.push(d);
+ try{await persistVault();}catch(e){vaultData=previous;throw e;}
+ cancelDocument();renderDocuments();
+ }catch(e){alert(e.message||"Could not save document. Check device storage.");}
+}
+function renderDocuments(){
+ const list=$("documentList");list.replaceChildren();
+ for(const [i,d] of vaultData.documents.entries()){
+ const entry=document.createElement("div");entry.className="entry";
+ const title=document.createElement("strong");title.textContent=d.type+" — "+d.traveler;entry.append(title);
+ const info=document.createElement("p");info.className="small";
+ const days=d.expires?Math.ceil((new Date(d.expires+"T12:00:00")-new Date())/86400000):null;
+ info.textContent="Expires: "+(d.expires||"Not provided")+(days!==null&&days<=365?" · "+(days<0?"EXPIRED":days+" days remaining"):"");
+ entry.append(info);
+ for(const [label,fn,cls] of [["View",()=>viewDocument(i),"secondary"],["Edit",()=>showDocumentForm(i),"secondary"],["Delete",()=>deleteDocument(i),"danger"]]){
+ const b=document.createElement("button");b.textContent=label;b.className=cls;b.style.marginRight="7px";b.onclick=fn;entry.append(b);
+ }
+ list.append(entry);
+ }
+ if(!vaultData.documents.length)list.textContent="No documents saved yet.";
+}
+function viewDocument(i){
+ const d=vaultData.documents[i],box=$("documentPhotos");box.replaceChildren();
+ for(const [label,value] of [["Front / passport",d.front],["Back",d.back]]){
+ if(!value)continue;
+ const heading=document.createElement("p");heading.textContent=label;
+ const img=document.createElement("img");img.src=value;img.alt=label;img.style.cssText="display:block;width:100%;max-height:420px;object-fit:contain;margin-bottom:12px";
+ box.append(heading,img);
+ }
+ if(!box.childNodes.length)box.textContent="No photos uploaded for this document.";
+ $("documentViewer").hidden=false;$("documentForm").hidden=true;
+}
+function closeDocumentViewer(){$("documentPhotos").replaceChildren();$("documentViewer").hidden=true;}
+async function deleteDocument(i){
+ if(!confirm("Permanently delete this document from this device?"))return;
+ const previous=structuredClone(vaultData);
+ vaultData.documents.splice(i,1);
+ try{await persistVault();renderDocuments();closeDocumentViewer();}catch(e){vaultData=previous;alert("Could not delete document.");}
+}
+function loadEmergency(){for(const f of vaultFields)$("em"+f).value=vaultData.emergency[f.toLowerCase()]||"";}
+async function saveEmergency(){
+ const previous=structuredClone(vaultData);
+ vaultData.emergency=Object.fromEntries(vaultFields.map(f=>[f.toLowerCase(),$("em"+f).value.trim()]));
+ try{await persistVault();alert("Emergency information saved securely on this device.");}catch(e){vaultData=previous;alert("Could not save emergency information.");}
+}
+async function shareEmergency(){
+ if(!vaultData)return;
+ const e=vaultData.emergency;
+ const message="Emergency contact: "+(e.name||"Not provided")+"\nRelationship: "+(e.relation||"Not provided")+"\nPhone: "+(e.phone||"Not provided");
+ try{if(navigator.share)await navigator.share({text:message});else if(navigator.clipboard){await navigator.clipboard.writeText(message);alert("Emergency contact copied.");}else prompt("Copy emergency contact:",message);}catch(e){if(e.name!=="AbortError")alert("Sharing unavailable.");}
 }
 
 init();
