@@ -495,8 +495,8 @@ button:active{opacity:.75}
  <div class="card"><h2>🔐 Travel Documents & Emergency Info</h2>
  <p class="small">Your document vault is encrypted on this device. Set a strong passphrase and keep it safe: it cannot be recovered. Documents do not sync between devices. Offline access works after this site has been cached and this device retains its browser data.</p>
  <div id="vaultLocked">
-  <label for="vaultPass">Vault passphrase (at least 8 characters)</label><input id="vaultPass" type="password" autocomplete="off" placeholder="Enter your private passphrase">
-  <button onclick="unlockVault()">🔓 Create / Unlock Vault</button><p id="vaultStatus" class="small" role="status"></p>
+  <label for="vaultPass">Vault passphrase (at least 8 characters)</label><input id="vaultPass" type="password" autocomplete="current-password" placeholder="Enter your private passphrase">
+  <button onclick="unlockVault()">🔓 Create / Unlock Vault</button><div id="rememberPassPrompt" hidden role="group" aria-label="Remember passphrase"><p><strong>Would you like this device to remember your vault passphrase?</strong></p><p class="small">Yes asks your browser/password manager to save it. Your browser may decline or ask for confirmation. No means enter it next time.</p><div class="row"><button type="button" onclick="rememberVaultPass(true)">Yes</button><button type="button" class="secondary" onclick="rememberVaultPass(false)">No</button></div></div><p id="vaultStatus" class="small" role="status"></p>
  </div>
  <div id="vaultOpen" hidden>
   <div class="row"><button class="secondary" onclick="lockVault()">🔒 Lock Vault</button><button class="secondary" onclick="showDocumentForm()">+ Add Document</button></div>
@@ -1336,6 +1336,18 @@ async function persistVault(){
  const record=await getVault();
  await putVault(await encryptVault(vaultData,vaultKey,unb64(record.salt)));
 }
+let pendingVaultPass=null;
+async function rememberVaultPass(yes){
+ $("rememberPassPrompt").hidden=true;
+ const pass=pendingVaultPass;pendingVaultPass=null;
+ if(!yes||!pass)return;
+ try{
+  if(!("PasswordCredential" in window)||!navigator.credentials||!navigator.credentials.store){alert("Your browser does not support saving this passphrase from the app. You can save it manually in your password manager.");return;}
+  const credential=new PasswordCredential({id:"Travel Helper Vault",password:pass,name:"Travel Helper Vault"});
+  await navigator.credentials.store(credential);
+  alert("Save request sent to your browser. Confirm any browser prompt; availability depends on your device.");
+ }catch(e){alert("The browser could not save the passphrase automatically. You can save it manually in your password manager.");}
+}
 async function unlockVault(){
  const status=$("vaultStatus"),pass=$("vaultPass").value;
  if(!crypto.subtle||!indexedDB){status.textContent="Secure storage is unavailable in this browser.";return;}
@@ -1355,10 +1367,11 @@ async function unlockVault(){
  vaultKey=key;vaultData=data;$("vaultPass").value="";
  $("vaultLocked").hidden=true;$("vaultOpen").hidden=false;
  loadEmergency();renderDocuments();status.textContent="";
+ pendingVaultPass=pass;$("rememberPassPrompt").hidden=false;
  }catch(e){status.textContent="Unable to unlock. Check your passphrase or browser storage.";}
 }
 function lockVault(){
- vaultKey=null;vaultData=null;editingDoc=-1;
+ vaultKey=null;vaultData=null;editingDoc=-1;pendingVaultPass=null;$("rememberPassPrompt").hidden=true;
  $("vaultLocked").hidden=false;$("vaultOpen").hidden=true;
  $("documentViewer").hidden=true;$("documentPhotos").replaceChildren();
  $("documentForm").hidden=true;
