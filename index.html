@@ -239,6 +239,7 @@ button:disabled{opacity:.4;cursor:default}
 .packed-toggle{border:1px solid #9bbbd0;box-shadow:0 2px 3px #0001;flex-wrap:wrap;gap:4px;min-height:54px}.packed-toggle:not(.is-packed) .packed-mark{font-size:11px;color:#08729a;font-weight:650;border:1px solid #b9d4e3;border-radius:5px;padding:3px 5px;background:#edf7fb}.packed-toggle.is-packed .packed-mark{font-size:16px;color:#16803c}
 .packed-toggle:not(.is-packed)>span:first-child{color:#b91c1c}.packed-toggle.is-packed>span:first-child{color:#15803d}.packed-toggle:not(.is-packed) .packed-mark{color:#b91c1c;background:#fff1f2;border-color:#fecaca}
 .home-subject>summary{cursor:pointer;font-weight:750;font-size:18px;padding:8px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.home-subject>summary::-webkit-details-marker{display:none}.home-subject>summary:after{content:"Show +";font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:6px;padding:4px 7px;white-space:nowrap}.home-subject[open]>summary:after{content:"Hide −"}.home-subject[open]>summary{margin-bottom:8px}
+#dashboard.active ~ #checklist,#dashboard.active ~ #budget,#dashboard.active ~ #tracker{display:block}.overview-subject{border:1px solid #dce5eb;border-radius:12px;padding:12px;margin:12px 0;background:var(--card,#fff)}.overview-subject>summary{color:#183047}.overview-subject>.card{margin-top:10px}
 </style>
 </head>
 
@@ -338,6 +339,7 @@ button:disabled{opacity:.4;cursor:default}
 </section>
 
 <section id="checklist" class="page">
+<details class="home-subject overview-subject" id="checklistOverview"><summary>🧳 Packing Checklist</summary>
   <div class="card">
     <h2>🧳 Travel Checklist</h2>
     <p class="muted">Select your packing items, then submit your checklist. You can edit or delete it afterward.</p>
@@ -357,9 +359,11 @@ button:disabled{opacity:.4;cursor:default}
     <div id="packingSubmitted" hidden></div>
 
   </div>
-</section>
+
+</details></section>
 
 <section id="budget" class="page">
+<details class="home-subject overview-subject" id="budgetOverview"><summary>💰 Budget & Expenses</summary>
   <div class="card">
     <h2>💰 Travel Budget Tracker</h2>
     <p class="muted">Set a total budget and a warning threshold.</p>
@@ -392,7 +396,8 @@ button:disabled{opacity:.4;cursor:default}
     <h3>Expense History</h3>
     <div id="expenseList"></div>
   </div>
-</section>
+
+</details></section>
 
 <section id="itinerary" class="page">
   <div class="card">
@@ -454,6 +459,7 @@ button:disabled{opacity:.4;cursor:default}
 </section>
 
 <section id="tracker" class="page">
+<details class="home-subject overview-subject" id="trackerOverview"><summary>⏱️ Time Tracker</summary>
   <div class="card timer-card">
     <h2>⏱️ Time Tracker</h2>
     <p>Time Until Your Vacation</p>
@@ -470,7 +476,8 @@ button:disabled{opacity:.4;cursor:default}
     <div id="tripTimeline"></div>
     <button onclick="showPage('dashboard')">Edit Trip Dates</button>
   </div>
-</section>
+
+</details></section>
 
 <section id="booking" class="page">
   <div class="card">
@@ -674,6 +681,7 @@ function showPage(id,record=true){
   if(!target||!target.classList.contains("page"))return;
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   target.classList.add("active");
+  if(["checklist","budget","tracker"].includes(id))$(id+"Overview").open=true;
   if(record&&travelHistory[travelPosition]!==id){travelHistory=travelHistory.slice(0,travelPosition+1);travelHistory.push(id);travelPosition++;}updateTravelNav();
   closeSidebar();
   window.scrollTo({top:0,behavior:"smooth"});
