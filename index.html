@@ -233,6 +233,7 @@ button:disabled{opacity:.4;cursor:default}
   .card{box-shadow:none;border:1px solid #ddd}
   .page{display:block!important}
 }
+.packing-chart{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}.packing-chart th,.packing-chart td{padding:9px 5px;border-bottom:1px solid #e5eaf0;text-align:left;overflow-wrap:anywhere}.packing-chart th{background:#edf4fa}.packing-chart td:first-child{width:48px;text-align:center}.packing-chart button{font-size:12px;padding:5px;margin-top:5px}
 </style>
 </head>
 
@@ -330,18 +331,9 @@ button:disabled{opacity:.4;cursor:default}
 <section id="checklist" class="page">
   <div class="card">
     <h2>🧳 Travel Checklist</h2>
-    <p class="muted">Add items by category, then check them off as you pack.</p>
-    <label>Category</label>
-    <select id="checkCategory" onchange="populatePackingItems()">
-      <option>Clothing</option>
-      <option>Toiletries</option>
-      <option>Documents</option>
-      <option>Electronics</option>
-      <option>Medications</option>
-      <option>Travel Essentials</option>
-      <option>Other</option>
-    </select>
-    <label for="checkPreset">Common Packing Items</label><select id="checkPreset" onchange="choosePackingItem()"></select><button class="secondary" onclick="addPackingCategory()">+ Add All Items in Category</button>
+    <p class="muted">Check any item in the packing chart. Checked items appear automatically in Items Checked below.</p>
+    <label for="checkCategory">Category for custom items</label>
+    <select id="checkCategory"><option>Clothing</option><option>Toiletries</option><option>Documents</option><option>Electronics</option><option>Medications</option><option>Travel Essentials</option><option>Other</option></select>
     <label>Item Name (or enter your own)</label>
     <input id="checkName" placeholder="Passport, sunglasses, charger...">
     <button onclick="addChecklist()">+ Add Item</button>
@@ -794,9 +786,6 @@ function updateCountdown(){
 }
 
 const packingPresets={"Clothing":["Shirts","Pants","Shorts","Underwear","Socks","Pajamas","Swimsuit","Shoes","Sandals","Jacket","Formal outfit"],"Toiletries":["Toothbrush","Toothpaste","Deodorant","Shampoo","Conditioner","Soap","Razor","Sunscreen","Lotion","Hairbrush"],"Documents":["Passport","Driver's license","Boarding pass","Travel insurance","Reservation confirmation","Visa"],"Electronics":["Phone","Phone charger","Power bank","Headphones","Travel adapter","Camera","Charging cables"],"Medications":["Prescription medications","Medication list","Glucose meter","Test strips","Insulin supplies","First aid kit"],"Travel Essentials":["Wallet","Credit cards","Cash","Sunglasses","Luggage tags","Travel pillow","Reusable water bottle","Umbrella","Day bag"],"Other":["Laundry bag","Snacks","Book","Earplugs"]};
-function populatePackingItems(){const el=$("checkPreset");el.replaceChildren(new Option("Select a common item",""));for(const name of packingPresets[$("checkCategory").value]||[])el.add(new Option(name,name));}
-function choosePackingItem(){if($("checkPreset").value)$("checkName").value=$("checkPreset").value;}
-function addPackingCategory(){const t=ensureTrip();if(!t)return;const category=$("checkCategory").value;for(const name of packingPresets[category]||[]){if(!t.checklist.some(x=>x.name.toLowerCase()===name.toLowerCase()))t.checklist.push({id:uid(),name,category,done:false});}save();renderChecklist();}
 function addChecklist(){
   const t=ensureTrip();
   if(!t)return;
@@ -805,7 +794,7 @@ function addChecklist(){
   t.checklist.push({
     id:uid(),name,category:$("checkCategory").value,done:false
   });
-  $("checkName").value=""; $("checkPreset").value="";
+  $("checkName").value="";
   save();
   renderChecklist();
 }
@@ -828,29 +817,20 @@ function removeItem(type,id){
 }
 
 function renderChecklist(){
-  const t=currentTrip();
-  const root=$("checklistItems");
-  if(!t?.checklist.length){
-    root.innerHTML='<p class="muted">No checklist items yet.</p>';
-    return;
-  }
-  const items=t.checklist;
-  const done=items.filter(x=>x.done).length;
-  let html=`<p class="notice">${done} of ${items.length} items packed</p>`;
-  const categories=[...new Set(items.map(x=>x.category||"Other"))];
-  for(const category of categories){
-    html+=`<div class="category-title">${escapeHTML(category)}</div>`;
-    for(const item of items.filter(x=>(x.category||"Other")===category)){
-      html+=`<div class="list-item">
-        <input type="checkbox" ${item.done?"checked":""}
-          onchange="toggleChecklist('${item.id}')"
-          aria-label="Mark ${escapeHTML(item.name)} packed">
-        <span class="${item.done?"completed":""}">${escapeHTML(item.name)}</span>
-        <button class="danger" onclick="removeItem('checklist','${item.id}')">✕</button>
-      </div>`;
-    }
-  }
-  root.innerHTML=html;
+ const t=currentTrip(),root=$("checklistItems");root.replaceChildren();if(!t)return;
+ const rows=[];const used=new Set();
+ for(const [category,names] of Object.entries(packingPresets)){
+  for(const name of names){const item=t.checklist.find(x=>x.category===category&&x.name.toLowerCase()===name.toLowerCase());if(item)used.add(item.id);rows.push({category,name,item});}
+ }
+ for(const item of t.checklist)if(!used.has(item.id))rows.push({category:item.category||"Other",name:item.name,item,custom:true});
+ const checked=t.checklist.filter(x=>x.done);
+ const summary=document.createElement("p");summary.className="notice";summary.textContent=checked.length+" items checked";root.append(summary);
+ const table=document.createElement("table");table.className="packing-chart";table.innerHTML="<thead><tr><th scope='col'>Check</th><th scope='col'>Item</th><th scope='col'>Category</th></tr></thead>";const body=table.createTBody();
+ for(const row of rows){const tr=body.insertRow();const cell=tr.insertCell();const box=document.createElement("input");box.type="checkbox";box.checked=!!row.item?.done;box.setAttribute("aria-label","Pack "+row.name);box.onchange=()=>{if(row.item){row.item.done=box.checked;}else if(box.checked){t.checklist.push({id:uid(),name:row.name,category:row.category,done:true});}save();renderChecklist();};cell.append(box);const name=tr.insertCell();name.textContent=row.name;if(box.checked)name.className="completed";tr.insertCell().textContent=row.category;if(row.custom){const del=document.createElement("button");del.className="secondary";del.textContent="Remove";del.onclick=()=>removeItem("checklist",row.item.id);name.append(document.createElement("br"),del);}}
+ root.append(table);
+ const heading=document.createElement("h3");heading.textContent="✓ Items Checked ("+checked.length+")";root.append(heading);
+ const list=document.createElement("div");list.className="notice";if(!checked.length)list.textContent="No items checked yet.";
+ for(const item of checked){const line=document.createElement("label");line.className="list-item";const box=document.createElement("input");box.type="checkbox";box.checked=true;box.onchange=()=>toggleChecklist(item.id);const name=document.createElement("span");name.textContent=item.name+" — "+item.category;line.append(box,name);list.append(line);}root.append(list);
 }
 
 function saveBudgetSettings(){
@@ -1467,7 +1447,7 @@ async function shareEmergency(){
 }
 
 init();
-populatePackingItems();updateTravelNav();
+updateTravelNav();
 </script>
 </body>
 </html>
