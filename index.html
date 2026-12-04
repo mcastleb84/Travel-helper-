@@ -332,7 +332,8 @@ button:disabled{opacity:.4;cursor:default}
 <section id="checklist" class="page">
   <div class="card">
     <h2>🧳 Travel Checklist</h2>
-    <p class="muted">Check any item in the packing chart. Checked items appear automatically in Items Checked below.</p>
+    <p class="muted">Select your packing items, then submit your checklist. You can edit or delete it afterward.</p>
+    <div id="packingEditor">
     <div id="checklistItems"></div>
     <h3>Other items</h3>
     <label class="packing-choice"><input type="checkbox" id="otherPackingToggle" onchange="document.getElementById('otherPackingForm').hidden=!this.checked"> Other — write in your own items</label>
@@ -343,6 +344,9 @@ button:disabled{opacity:.4;cursor:default}
       <textarea id="checkName" placeholder="Enter one item per line"></textarea>
       <button onclick="addChecklist()">+ Add Items</button>
     </div>
+    <button style="width:100%;margin-top:16px" onclick="submitPackingChecklist()">Submit Checklist</button>
+    </div>
+    <div id="packingSubmitted" hidden></div>
 
   </div>
 </section>
@@ -817,8 +821,26 @@ function removeItem(type,id){
   renderAll();
 }
 
+function submitPackingChecklist(){
+ const t=ensureTrip();if(!t)return;
+ if(!t.checklist.some(x=>x.done))return alert("Check at least one item before submitting.");
+ t.packingSubmitted=true;save();renderChecklist();
+}
+function editPackingChecklist(){const t=ensureTrip();if(!t)return;t.packingSubmitted=false;save();renderChecklist();}
+function deletePackingChecklist(){const t=ensureTrip();if(!t||!confirm("Delete this submitted checklist and clear its selections and custom items?"))return;t.checklist=[];t.packingSubmitted=false;save();renderChecklist();}
 function renderChecklist(){
- const t=currentTrip(),root=$("checklistItems");root.replaceChildren();if(!t)return;
+ const t=currentTrip(),root=$("checklistItems"),submitted=$("packingSubmitted");root.replaceChildren();submitted.replaceChildren();if(!t)return;
+ $("packingEditor").hidden=!!t.packingSubmitted;submitted.hidden=!t.packingSubmitted;
+ if(t.packingSubmitted){
+  const checked=t.checklist.filter(x=>x.done);
+  const title=document.createElement("h3");title.textContent="✓ Submitted Checklist — "+checked.length+" items";submitted.append(title);
+  const grid=document.createElement("div");grid.className="packing-grid";submitted.append(grid);
+  for(const item of checked){const line=document.createElement("div");line.className="packing-choice";line.textContent="✓ "+item.name;grid.append(line);}
+  const actions=document.createElement("div");actions.className="row";
+  const edit=document.createElement("button");edit.textContent="Edit Checklist";edit.onclick=editPackingChecklist;
+  const del=document.createElement("button");del.textContent="Delete Checklist";del.className="danger";del.onclick=deletePackingChecklist;
+  actions.append(edit,del);submitted.append(actions);return;
+ }
  const rows=[];const used=new Set();
  for(const [category,names] of Object.entries(packingPresets)){
   for(const name of names){const item=t.checklist.find(x=>x.category===category&&x.name.toLowerCase()===name.toLowerCase());if(item)used.add(item.id);rows.push({category,name,item});}
