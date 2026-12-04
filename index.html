@@ -236,6 +236,7 @@ button:disabled{opacity:.4;cursor:default}
 .packing-chart{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}.packing-chart th,.packing-chart td{padding:9px 5px;border-bottom:1px solid #e5eaf0;text-align:left;overflow-wrap:anywhere}.packing-chart th{background:#edf4fa}.packing-chart td:first-child{width:48px;text-align:center}.packing-chart button{font-size:12px;padding:5px;margin-top:5px}
 .packing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.packing-choice{display:flex;align-items:center;gap:7px;padding:9px 5px;margin:0;border:1px solid #dce5eb;border-radius:8px;min-height:44px;font-size:14px;overflow-wrap:anywhere;cursor:pointer}.packing-choice input{margin:0;accent-color:#087caa}.packing-choice span{min-width:0}.packing-groups section{margin-bottom:18px}.packing-groups h3{background:#edf4fa;padding:9px;border-radius:8px}.packing-all{margin-top:8px;font-size:13px}.packing-remove{font-size:12px;padding:5px;margin-top:3px}@media(min-width:700px){.packing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .packed-toggle{width:100%;background:white;color:#183047;text-align:left;justify-content:space-between;font-weight:600}.packed-toggle.is-packed{background:#f0faf3;border-color:#b6dfc2}.packed-mark{color:#16803c;font-size:16px;font-weight:800;flex-shrink:0}.packed-toggle:focus-visible{outline:2px solid #087caa;outline-offset:2px}
+.packed-toggle{border:1px solid #9bbbd0;box-shadow:0 2px 3px #0001;flex-wrap:wrap;gap:4px;min-height:54px}.packed-toggle:not(.is-packed) .packed-mark{font-size:11px;color:#08729a;font-weight:650;border:1px solid #b9d4e3;border-radius:5px;padding:3px 5px;background:#edf7fb}.packed-toggle.is-packed .packed-mark{font-size:16px;color:#16803c}
 </style>
 </head>
 
@@ -836,13 +837,14 @@ function renderChecklist(){
   const checked=t.checklist.filter(x=>x.done);
   const title=document.createElement("h3");title.textContent="Submitted Checklist — "+checked.length+" items";submitted.append(title);
   const grid=document.createElement("div");grid.className="packing-grid";submitted.append(grid);
+  const hint=document.createElement("p");hint.className="small";hint.textContent="Tap any item to confirm it is packed. A green check mark means it is packed. Tap again to undo.";submitted.insertBefore(hint,grid);
   const progress=document.createElement("p");progress.className="notice";submitted.insertBefore(progress,grid);
   function updatePackedProgress(){progress.textContent=checked.filter(x=>x.packed===true).length+" of "+checked.length+" items packed";}
   for(const item of checked){
    const line=document.createElement("button");line.type="button";line.className="packing-choice packed-toggle";
    const name=document.createElement("span");name.textContent=item.name;
    const mark=document.createElement("span");mark.className="packed-mark";mark.setAttribute("aria-hidden","true");
-   function paint(){const packed=item.packed===true;line.setAttribute("aria-pressed",String(packed));mark.textContent=packed?"✓":"";line.classList.toggle("is-packed",packed);}
+   function paint(){const packed=item.packed===true;line.setAttribute("aria-pressed",String(packed));mark.textContent=packed?"✓":"Tap to check";line.classList.toggle("is-packed",packed);}
    line.append(name,mark);line.onclick=()=>{item.packed=item.packed!==true;save();paint();updatePackedProgress();};paint();grid.append(line);
   }
   updatePackedProgress();
