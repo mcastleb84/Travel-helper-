@@ -75,6 +75,7 @@ button{
   cursor:pointer;
 }
 button:active{opacity:.75}
+button:disabled{opacity:.4;cursor:default}
 .secondary{background:#e7eef5;color:#18324b}
 .danger{background:#b42336}
 .row{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
@@ -264,6 +265,7 @@ button:active{opacity:.75}
 </aside>
 
 <main>
+<nav class="row no-print" aria-label="Page navigation"><button id="navBack" class="secondary" onclick="travelNavigate(-1)">← Back</button><button id="navForward" class="secondary" onclick="travelNavigate(1)">Forward →</button><button class="secondary" onclick="travelReset()">↻ Reset</button></nav>
 
 <section id="dashboard" class="page active">
   <div class="card timer-card">
@@ -305,7 +307,7 @@ button:active{opacity:.75}
     </select>
     <label for="destination">Destination</label>
     <input id="destination" placeholder="Bahamas, Paris, Miami...">
-    <label for="departure">Departure Date</label>
+    <label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName" placeholder="Hotel or ship name"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber" placeholder="Room 204 or cabin 8250"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel" placeholder="Hotel contact number"><label for="departure">Departure Date</label>
     <input id="departure" type="date">
     <label for="departureTime">Departure Time</label>
     <input id="departureTime" type="time">
@@ -330,7 +332,7 @@ button:active{opacity:.75}
     <h2>🧳 Travel Checklist</h2>
     <p class="muted">Add items by category, then check them off as you pack.</p>
     <label>Category</label>
-    <select id="checkCategory">
+    <select id="checkCategory" onchange="populatePackingItems()">
       <option>Clothing</option>
       <option>Toiletries</option>
       <option>Documents</option>
@@ -339,7 +341,8 @@ button:active{opacity:.75}
       <option>Travel Essentials</option>
       <option>Other</option>
     </select>
-    <label>Item Name</label>
+    <label for="checkPreset">Common Packing Items</label><select id="checkPreset" onchange="choosePackingItem()"></select><button class="secondary" onclick="addPackingCategory()">+ Add All Items in Category</button>
+    <label>Item Name (or enter your own)</label>
     <input id="checkName" placeholder="Passport, sunglasses, charger...">
     <button onclick="addChecklist()">+ Add Item</button>
     <div id="checklistItems"></div>
@@ -572,7 +575,7 @@ function freshTrip(name="My Vacation"){
     id:uid(),
     name,
     type:"",
-    destination:"",
+    destination:"",hotelName:"",roomNumber:"",hotelPhone:"",
     departure:"",
     departureTime:"",
     returnDate:"",
@@ -652,11 +655,16 @@ function closeSidebar(){
   $("sidebar").classList.remove("open");
   $("overlay").classList.remove("open");
 }
-function showPage(id){
+let travelHistory=["dashboard"],travelPosition=0;
+function updateTravelNav(){ $("navBack").disabled=travelPosition===0; $("navForward").disabled=travelPosition===travelHistory.length-1; }
+function travelNavigate(delta){const next=travelPosition+delta;if(next<0||next>=travelHistory.length)return;travelPosition=next;showPage(travelHistory[next],false);}
+function travelReset(){travelHistory=["dashboard"];travelPosition=0;showPage("dashboard",false);}
+function showPage(id,record=true){
   const target=$(id);
   if(!target||!target.classList.contains("page"))return;
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   target.classList.add("active");
+  if(record&&travelHistory[travelPosition]!==id){travelHistory=travelHistory.slice(0,travelPosition+1);travelHistory.push(id);travelPosition++;}updateTravelNav();
   closeSidebar();
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="tracker")updateCountdown();
@@ -716,6 +724,7 @@ function renderDetails(){
   if(!t)return;
   $("tripType").value=t.type||"";
   $("destination").value=t.destination||"";
+  for(const key of ["hotelName","roomNumber","hotelPhone"]) $(key).value=t[key]||"";
   $("departure").value=t.departure||"";
   $("departureTime").value=t.departureTime||"";
   $("returnDate").value=t.returnDate||"";
@@ -726,6 +735,7 @@ function saveTripDetails(){
   if(!t)return;
   t.type=$("tripType").value;
   t.destination=$("destination").value.trim();
+  for(const key of ["hotelName","roomNumber","hotelPhone"]) t[key]=$(key).value.trim();
   t.departure=$("departure").value;
   t.departureTime=$("departureTime").value;
   t.returnDate=$("returnDate").value;
@@ -783,6 +793,10 @@ function updateCountdown(){
      <p><strong>Return:</strong> ${escapeHTML(t.returnDate||"Not set")}</p>`;
 }
 
+const packingPresets={"Clothing":["Shirts","Pants","Shorts","Underwear","Socks","Pajamas","Swimsuit","Shoes","Sandals","Jacket","Formal outfit"],"Toiletries":["Toothbrush","Toothpaste","Deodorant","Shampoo","Conditioner","Soap","Razor","Sunscreen","Lotion","Hairbrush"],"Documents":["Passport","Driver's license","Boarding pass","Travel insurance","Reservation confirmation","Visa"],"Electronics":["Phone","Phone charger","Power bank","Headphones","Travel adapter","Camera","Charging cables"],"Medications":["Prescription medications","Medication list","Glucose meter","Test strips","Insulin supplies","First aid kit"],"Travel Essentials":["Wallet","Credit cards","Cash","Sunglasses","Luggage tags","Travel pillow","Reusable water bottle","Umbrella","Day bag"],"Other":["Laundry bag","Snacks","Book","Earplugs"]};
+function populatePackingItems(){const el=$("checkPreset");el.replaceChildren(new Option("Select a common item",""));for(const name of packingPresets[$("checkCategory").value]||[])el.add(new Option(name,name));}
+function choosePackingItem(){if($("checkPreset").value)$("checkName").value=$("checkPreset").value;}
+function addPackingCategory(){const t=ensureTrip();if(!t)return;const category=$("checkCategory").value;for(const name of packingPresets[category]||[]){if(!t.checklist.some(x=>x.name.toLowerCase()===name.toLowerCase()))t.checklist.push({id:uid(),name,category,done:false});}save();renderChecklist();}
 function addChecklist(){
   const t=ensureTrip();
   if(!t)return;
@@ -791,7 +805,7 @@ function addChecklist(){
   t.checklist.push({
     id:uid(),name,category:$("checkCategory").value,done:false
   });
-  $("checkName").value="";
+  $("checkName").value=""; $("checkPreset").value="";
   save();
   renderChecklist();
 }
@@ -1453,6 +1467,7 @@ async function shareEmergency(){
 }
 
 init();
+populatePackingItems();updateTravelNav();
 </script>
 </body>
 </html>
