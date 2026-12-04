@@ -234,6 +234,7 @@ button:disabled{opacity:.4;cursor:default}
   .page{display:block!important}
 }
 .packing-chart{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}.packing-chart th,.packing-chart td{padding:9px 5px;border-bottom:1px solid #e5eaf0;text-align:left;overflow-wrap:anywhere}.packing-chart th{background:#edf4fa}.packing-chart td:first-child{width:48px;text-align:center}.packing-chart button{font-size:12px;padding:5px;margin-top:5px}
+.packing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.packing-choice{display:flex;align-items:center;gap:7px;padding:9px 5px;margin:0;border:1px solid #dce5eb;border-radius:8px;min-height:44px;font-size:14px;overflow-wrap:anywhere;cursor:pointer}.packing-choice input{margin:0;accent-color:#087caa}.packing-choice span{min-width:0}.packing-groups section{margin-bottom:18px}.packing-groups h3{background:#edf4fa;padding:9px;border-radius:8px}.packing-all{margin-top:8px;font-size:13px}.packing-remove{font-size:12px;padding:5px;margin-top:3px}@media(min-width:700px){.packing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -332,12 +333,17 @@ button:disabled{opacity:.4;cursor:default}
   <div class="card">
     <h2>🧳 Travel Checklist</h2>
     <p class="muted">Check any item in the packing chart. Checked items appear automatically in Items Checked below.</p>
-    <label for="checkCategory">Category for custom items</label>
-    <select id="checkCategory"><option>Clothing</option><option>Toiletries</option><option>Documents</option><option>Electronics</option><option>Medications</option><option>Travel Essentials</option><option>Other</option></select>
-    <label>Item Name (or enter your own)</label>
-    <input id="checkName" placeholder="Passport, sunglasses, charger...">
-    <button onclick="addChecklist()">+ Add Item</button>
     <div id="checklistItems"></div>
+    <h3>Other items</h3>
+    <label class="packing-choice"><input type="checkbox" id="otherPackingToggle" onchange="document.getElementById('otherPackingForm').hidden=!this.checked"> Other — write in your own items</label>
+    <div id="otherPackingForm" hidden>
+      <label for="checkCategory">Category</label>
+      <select id="checkCategory"><option>Other</option><option>Clothing</option><option>Toiletries</option><option>Documents</option><option>Electronics</option><option>Medications</option><option>Travel Essentials</option></select>
+      <label for="checkName">Other items (one per line)</label>
+      <textarea id="checkName" placeholder="Enter one item per line"></textarea>
+      <button onclick="addChecklist()">+ Add Items</button>
+    </div>
+
   </div>
 </section>
 
@@ -787,18 +793,13 @@ function updateCountdown(){
 
 const packingPresets={"Clothing":["Shirts","Pants","Shorts","Underwear","Socks","Pajamas","Swimsuit","Shoes","Sandals","Jacket","Formal outfit"],"Toiletries":["Toothbrush","Toothpaste","Deodorant","Shampoo","Conditioner","Soap","Razor","Sunscreen","Lotion","Hairbrush"],"Documents":["Passport","Driver's license","Boarding pass","Travel insurance","Reservation confirmation","Visa"],"Electronics":["Phone","Phone charger","Power bank","Headphones","Travel adapter","Camera","Charging cables"],"Medications":["Prescription medications","Medication list","Glucose meter","Test strips","Insulin supplies","First aid kit"],"Travel Essentials":["Wallet","Credit cards","Cash","Sunglasses","Luggage tags","Travel pillow","Reusable water bottle","Umbrella","Day bag"],"Other":["Laundry bag","Snacks","Book","Earplugs"]};
 function addChecklist(){
-  const t=ensureTrip();
-  if(!t)return;
-  const name=$("checkName").value.trim();
-  if(!name)return alert("Enter an item name.");
-  t.checklist.push({
-    id:uid(),name,category:$("checkCategory").value,done:false
-  });
-  $("checkName").value="";
-  save();
-  renderChecklist();
+ const t=ensureTrip();if(!t)return;
+ const names=$("checkName").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!names.length)return alert("Enter at least one item.");
+ const category=$("checkCategory").value;
+ for(const name of names){if(!t.checklist.some(x=>x.category===category&&x.name.toLowerCase()===name.toLowerCase()))t.checklist.push({id:uid(),name,category,done:false});}
+ $("checkName").value="";save();renderChecklist();
 }
-
 function toggleChecklist(id){
   const t=currentTrip();
   const item=t?.checklist.find(x=>x.id===id);
@@ -823,14 +824,27 @@ function renderChecklist(){
   for(const name of names){const item=t.checklist.find(x=>x.category===category&&x.name.toLowerCase()===name.toLowerCase());if(item)used.add(item.id);rows.push({category,name,item});}
  }
  for(const item of t.checklist)if(!used.has(item.id))rows.push({category:item.category||"Other",name:item.name,item,custom:true});
- const checked=t.checklist.filter(x=>x.done);
- const summary=document.createElement("p");summary.className="notice";summary.textContent=checked.length+" items checked";root.append(summary);
- const table=document.createElement("table");table.className="packing-chart";table.innerHTML="<thead><tr><th scope='col'>Check</th><th scope='col'>Item</th><th scope='col'>Category</th></tr></thead>";const body=table.createTBody();
- for(const row of rows){const tr=body.insertRow();const cell=tr.insertCell();const box=document.createElement("input");box.type="checkbox";box.checked=!!row.item?.done;box.setAttribute("aria-label","Pack "+row.name);box.onchange=()=>{if(row.item){row.item.done=box.checked;}else if(box.checked){t.checklist.push({id:uid(),name:row.name,category:row.category,done:true});}save();renderChecklist();};cell.append(box);const name=tr.insertCell();name.textContent=row.name;if(box.checked)name.className="completed";tr.insertCell().textContent=row.category;if(row.custom){const del=document.createElement("button");del.className="secondary";del.textContent="Remove";del.onclick=()=>removeItem("checklist",row.item.id);name.append(document.createElement("br"),del);}}
- root.append(table);
- const heading=document.createElement("h3");heading.textContent="✓ Items Checked ("+checked.length+")";root.append(heading);
- const list=document.createElement("div");list.className="notice";if(!checked.length)list.textContent="No items checked yet.";
- for(const item of checked){const line=document.createElement("label");line.className="list-item";const box=document.createElement("input");box.type="checkbox";box.checked=true;box.onchange=()=>toggleChecklist(item.id);const name=document.createElement("span");name.textContent=item.name+" — "+item.category;line.append(box,name);list.append(line);}root.append(list);
+ const summary=document.createElement("p");summary.className="notice";root.append(summary);
+ const groups=document.createElement("div");groups.className="packing-groups";root.append(groups);
+ const heading=document.createElement("h3");root.append(heading);
+ const list=document.createElement("div");list.className="packing-grid notice";root.append(list);
+ const controls=[];
+ function refreshChecked(){
+  const checked=t.checklist.filter(x=>x.done);
+  summary.textContent=checked.length+" of "+rows.length+" items checked";
+  heading.textContent="✓ Items Checked ("+checked.length+")";list.replaceChildren();
+  for(const c of controls){c.box.checked=!!c.row.item?.done;c.name.classList.toggle("completed",c.box.checked);}
+  if(!checked.length)list.textContent="No items checked yet.";
+  for(const item of checked){const line=document.createElement("label");line.className="packing-choice";const box=document.createElement("input");box.type="checkbox";box.checked=true;box.onchange=()=>{item.done=false;save();refreshChecked();};const name=document.createElement("span");name.textContent=item.name;line.append(box,name);list.append(line);}
+ }
+ for(const category of [...new Set(rows.map(x=>x.category))]){
+  const section=document.createElement("section");const title=document.createElement("h3");title.textContent=category;section.append(title);
+  const grid=document.createElement("div");grid.className="packing-grid";section.append(grid);groups.append(section);
+  const categoryRows=rows.filter(x=>x.category===category);
+  const all=document.createElement("button");all.className="secondary packing-all";all.textContent="Check all "+category.toLowerCase();all.onclick=()=>{for(const row of categoryRows){if(!row.item){row.item={id:uid(),name:row.name,category:row.category,done:true};t.checklist.push(row.item);}else row.item.done=true;}save();refreshChecked();};section.append(all);
+  for(const row of categoryRows){const wrap=document.createElement("div");const label=document.createElement("label");label.className="packing-choice";const box=document.createElement("input");box.type="checkbox";const name=document.createElement("span");name.textContent=row.name;label.append(box,name);wrap.append(label);grid.append(wrap);controls.push({row,box,name});box.onchange=()=>{if(row.item)row.item.done=box.checked;else if(box.checked){row.item={id:uid(),name:row.name,category:row.category,done:true};t.checklist.push(row.item);}save();refreshChecked();};if(row.custom){const del=document.createElement("button");del.className="secondary packing-remove";del.textContent="Remove";del.onclick=()=>removeItem("checklist",row.item.id);wrap.append(del);}}
+ }
+ refreshChecked();
 }
 
 function saveBudgetSettings(){
