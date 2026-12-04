@@ -238,6 +238,7 @@ button:disabled{opacity:.4;cursor:default}
 .packed-toggle{width:100%;background:white;color:#183047;text-align:left;justify-content:space-between;font-weight:600}.packed-toggle.is-packed{background:#f0faf3;border-color:#b6dfc2}.packed-mark{color:#16803c;font-size:16px;font-weight:800;flex-shrink:0}.packed-toggle:focus-visible{outline:2px solid #087caa;outline-offset:2px}
 .packed-toggle{border:1px solid #9bbbd0;box-shadow:0 2px 3px #0001;flex-wrap:wrap;gap:4px;min-height:54px}.packed-toggle:not(.is-packed) .packed-mark{font-size:11px;color:#08729a;font-weight:650;border:1px solid #b9d4e3;border-radius:5px;padding:3px 5px;background:#edf7fb}.packed-toggle.is-packed .packed-mark{font-size:16px;color:#16803c}
 .packed-toggle:not(.is-packed)>span:first-child{color:#b91c1c}.packed-toggle.is-packed>span:first-child{color:#15803d}.packed-toggle:not(.is-packed) .packed-mark{color:#b91c1c;background:#fff1f2;border-color:#fecaca}
+.home-subject>summary{cursor:pointer;font-weight:750;font-size:18px;padding:8px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.home-subject>summary::-webkit-details-marker{display:none}.home-subject>summary:after{content:"Show +";font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:6px;padding:4px 7px;white-space:nowrap}.home-subject[open]>summary:after{content:"Hide −"}.home-subject[open]>summary{margin-bottom:8px}
 </style>
 </head>
 
@@ -274,7 +275,7 @@ button:disabled{opacity:.4;cursor:default}
 
 <section id="dashboard" class="page active">
   <div class="card timer-card">
-    <h2>⏳ Vacation Countdown</h2>
+    <details class="home-subject" open><summary>⏳ Vacation Countdown</summary>
     <div class="timer-grid">
       <div class="timer-unit"><strong id="homeDays">—</strong><span>Days</span></div>
       <div class="timer-unit"><strong id="homeHours">—</strong><span>Hours</span></div>
@@ -283,10 +284,10 @@ button:disabled{opacity:.4;cursor:default}
     </div>
     <p id="countdownMessage">Create a trip to begin.</p>
     <p id="countdownTripDate" aria-live="polite" style="font-weight:700;margin:8px 0 0">📅 Trip date: Not set</p>
-  </div>
+  </details></div>
 
   <div class="card">
-    <h2>🌎 My Trips</h2>
+    <details class="home-subject" open><summary>🌎 My Trips</summary>
     <label for="tripSelect">Select Trip</label>
     <select id="tripSelect" onchange="selectTrip()"></select>
     <div class="row">
@@ -294,10 +295,10 @@ button:disabled{opacity:.4;cursor:default}
       <button class="secondary" onclick="renameTrip()">Rename</button>
       <button class="danger" onclick="deleteTrip()">Delete</button>
     </div>
-  </div>
+  </details></div>
 
   <div class="card">
-    <h2>📅 Trip Details</h2>
+    <details class="home-subject" open><summary>📅 Trip Details</summary>
     <label for="tripType">Type of Trip</label>
     <select id="tripType">
       <option value="">Select Trip Type</option>
@@ -312,24 +313,28 @@ button:disabled{opacity:.4;cursor:default}
     </select>
     <label for="destination">Destination</label>
     <input id="destination" placeholder="Bahamas, Paris, Miami...">
-    <label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName" placeholder="Hotel or ship name"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber" placeholder="Room 204 or cabin 8250"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel" placeholder="Hotel contact number"><label for="departure">Departure Date</label>
+    <label for="departure">Departure Date</label>
     <input id="departure" type="date">
     <label for="departureTime">Departure Time</label>
     <input id="departureTime" type="time">
     <label for="returnDate">Return Date</label>
     <input id="returnDate" type="date">
     <button onclick="saveTripDetails()">Save Trip Details</button>
-  </div>
+  </details></div>
 
   <div class="card">
-    <h2>🧭 Quick Access</h2>
+    <details class="home-subject" open><summary>🧭 Quick Access</summary>
     <div class="row">
       <button onclick="showPage('checklist')">Checklist</button>
       <button onclick="showPage('budget')">Budget</button>
       <button onclick="showPage('itinerary')">Itinerary</button>
       <button onclick="showPage('tracker')">Time Tracker</button>
     </div>
-  </div>
+  </details></div>
+
+    <div class="card"><details class="home-subject"><summary>🔐 Passport Information</summary><p class="small">Add passport details or a photo in your encrypted document vault.</p><button onclick="showPage('documents')">Open Passport / Document Vault</button></details></div>
+  <div class="card"><details class="home-subject"><summary>🎟️ Tickets & Reservations</summary><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
+  <div class="card"><details class="home-subject"><summary>🏨 Hotel / Cruise Accommodation</summary><label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber"><label for="suiteNumber">Suite Number</label><input id="suiteNumber"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel"><button onclick="saveHomeTravelInfo()">Save Accommodation</button></details></div>
 </section>
 
 <section id="checklist" class="page">
@@ -729,18 +734,23 @@ function renderDetails(){
   if(!t)return;
   $("tripType").value=t.type||"";
   $("destination").value=t.destination||"";
-  for(const key of ["hotelName","roomNumber","hotelPhone"]) $(key).value=t[key]||"";
+  for(const key of ["hotelName","roomNumber","hotelPhone","suiteNumber","ticketNumber","bookingReference","seatNumber","flightNumber"]) $(key).value=t[key]||"";
   $("departure").value=t.departure||"";
   $("departureTime").value=t.departureTime||"";
   $("returnDate").value=t.returnDate||"";
 }
 
+function saveHomeTravelInfo(){
+ const t=ensureTrip();if(!t)return;
+ for(const key of ["hotelName","roomNumber","hotelPhone","suiteNumber","ticketNumber","bookingReference","seatNumber","flightNumber"])t[key]=$(key).value.trim();
+ save();alert("Travel information saved!");
+}
 function saveTripDetails(){
   const t=ensureTrip();
   if(!t)return;
   t.type=$("tripType").value;
   t.destination=$("destination").value.trim();
-  for(const key of ["hotelName","roomNumber","hotelPhone"]) t[key]=$(key).value.trim();
+  for(const key of ["hotelName","roomNumber","hotelPhone","suiteNumber","ticketNumber","bookingReference","seatNumber","flightNumber"]) t[key]=$(key).value.trim();
   t.departure=$("departure").value;
   t.departureTime=$("departureTime").value;
   t.returnDate=$("returnDate").value;
