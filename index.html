@@ -274,7 +274,7 @@ button:disabled{opacity:.4;cursor:default}
 <main>
 <nav class="row no-print" aria-label="Page navigation"><button id="navBack" class="secondary" onclick="travelNavigate(-1)">← Back</button><button id="navForward" class="secondary" onclick="travelNavigate(1)">Forward →</button><button class="secondary" onclick="travelReset()">↻ Reset</button></nav>
 
-<section id="dashboard" class="page active">
+<section id="dashboard" class="page active"><div class="card no-print" id="smartScan"><h2>📷 Smart Ticket Scanner</h2><p class="small">Scan a ticket or upload a screenshot or PDF. Review all extracted details before saving. Recognition runs in your browser; libraries download from external CDNs. Saved details are not encrypted.</p><label for="scanCamera">Take a photo</label><input id="scanCamera" type="file" accept="image/*" capture="environment" onchange="scanTravelTicket(this)"><label for="scanFile">Upload ticket or PDF</label><input id="scanFile" type="file" accept="image/*,application/pdf" onchange="scanTravelTicket(this)"><p id="scanStatus" role="status"></p><details id="scanReview"><summary>Review / enter ticket details</summary><label for="scanTitle">Reservation name</label><input id="scanTitle" type="text" ><label for="scanProvider">Provider</label><input id="scanProvider" type="text" ><label for="scanRef">Confirmation number</label><input id="scanRef" type="text" ><label for="scanTicket">Ticket number</label><input id="scanTicket" type="text" ><label for="scanSeat">Seat</label><input id="scanSeat" type="text" ><label for="scanFlight">Flight / train number</label><input id="scanFlight" type="text" ><label for="scanDate">Date</label><input id="scanDate" type="date" ><label for="scanTime">Time</label><input id="scanTime" type="time" ><label for="scanLocation">Location</label><input id="scanLocation" type="text" ><label for="scanCost">Cost in USD (optional)</label><input id="scanCost" type="number" min="0" step=".01"><label><input type="checkbox" id="scanDeparture"> Use this date/time for vacation countdown</label><label><input type="checkbox" id="scanReminder"> Add reminder at ticket date/time</label><label><input type="checkbox" id="scanBudget"> Add cost to budget (USD)</label><button id="scanSave" onclick="saveScannedTicket()">Confirm &amp; Add to Trip</button></details></div>
   <div class="card timer-card">
     <details class="home-subject" open><summary>⏳ Vacation Countdown</summary>
     <div class="timer-grid">
@@ -1513,6 +1513,69 @@ async function shareEmergency(){
  const e=vaultData.emergency;
  const message="Emergency contact: "+(e.name||"Not provided")+"\nRelationship: "+(e.relation||"Not provided")+"\nPhone: "+(e.phone||"Not provided");
  try{if(navigator.share)await navigator.share({text:message});else if(navigator.clipboard){await navigator.clipboard.writeText(message);alert("Emergency contact copied.");}else prompt("Copy emergency contact:",message);}catch(e){if(e.name!=="AbortError")alert("Sharing unavailable.");}
+}
+
+
+let scanBusy=false,scanTripId=null;
+async function scanTravelTicket(input){
+ const file=input.files[0];if(!file||scanBusy)return;
+ const t=ensureTrip();if(!t)return;
+ scanTripId=t.id;scanBusy=true;$("scanSave").disabled=true;
+ $("scanCamera").disabled=$("scanFile").disabled=true;
+ $("scanReview").open=true;
+ for(const k of ["Title","Provider","Ref","Ticket","Seat","Flight","Date","Time","Location","Cost"])$("scan"+k).value="";
+ for(const k of ["Departure","Reminder","Budget"])$("scan"+k).checked=false;
+ const status=$("scanStatus");
+ let worker;
+ try{
+ if(file.size>20*1024*1024)throw Error("Choose a file under 20 MB.");
+ status.textContent="Reading ticket…";
+ const loadOCR=async()=>{if(!window.Tesseract)await new Promise((resolve,reject)=>{const el=document.createElement("script");el.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";el.onload=resolve;el.onerror=reject;document.head.append(el);});if(!worker)worker=await Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")status.textContent="Reading ticket: "+Math.round(m.progress*100)+"%";}});};
+ const recognize=async img=>{await loadOCR();return (await worker.recognize(img)).data.text;};
+ let raw="";
+ if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+ const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+ pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+ const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+ try{for(let i=1;i<=Math.min(pdf.numPages,3);i++){const p=await pdf.getPage(i);const content=await p.getTextContent();let txt=content.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("");if(txt.trim().length<40){const viewport=p.getViewport({scale:1.5});const c=document.createElement("canvas");c.width=viewport.width;c.height=viewport.height;await p.render({canvasContext:c.getContext("2d"),viewport}).promise;txt=await recognize(c);}raw+=txt+"\n";}}finally{await pdf.destroy();}
+ }else if(file.type.startsWith("image/")){raw=await recognize(file);}else throw Error("Choose an image or PDF.");
+ const get=re=>raw.match(re)?.[1]?.trim()||"";
+ const set=(k,v)=>$("scan"+k).value=v;
+ set("Title",get(/(?:reservation name|event name|ship name|hotel name|activity)\s*[:\-]\s*([^\n]+)/i)||file.name.replace(/\.[^.]+$/,""));
+ set("Provider",get(/(?:airline|provider|cruise line|operator)\s*[:\-]\s*([^\n]+)/i));
+ set("Ref",get(/(?:confirmation|booking reference|booking number|record locator|PNR)(?:\s*(?:number|code|#))?\s*[:#\-]?\s*([A-Z0-9-]{4,25})\b/i));
+ set("Ticket",get(/ticket\s*(?:number|no\.?|#)\s*[:#\-]?\s*([A-Z0-9-]{4,30})/i));
+ set("Seat",get(/\bseat\s*[:#\-]?\s*(\d{1,3}[A-Z])\b/i));
+ set("Flight",get(/(?:flight|train)\s*(?:number|no\.?)?\s*[:#\-]?\s*([A-Z]{1,3}\s?\d{1,5})\b/i));
+ set("Date",get(/\b(\d{4}-\d{2}-\d{2})\b/));
+ const tm=raw.match(/(?:departure time|boarding time|check.in time|time)\s*[:\-]?\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+ if(tm){let h=Number(tm[1]);if(tm[3])h=h%12+(tm[3].toUpperCase()==="PM"?12:0);if(h<24&&Number(tm[2])<60)set("Time",String(h).padStart(2,"0")+":"+tm[2]);}
+ set("Location",get(/(?:location|venue|departure port|airport)\s*[:\-]\s*([^\n]+)/i));
+ set("Cost",get(/(?:total|amount paid|ticket price)\s*[:\-]?\s*(?:USD\s*)?\$\s*([\d,]+(?:\.\d{2})?)/i).replace(/,/g,""));
+ status.textContent=raw.trim()?"Scan complete. Verify all fields; PDF scanning covers up to the first three pages.":"No readable text found. Enter details manually.";
+ }catch(e){status.textContent="Unable to scan this file. Try a clear screenshot or enter details manually.";}
+ finally{if(worker)try{await worker.terminate();}catch(e){}scanBusy=false;$("scanSave").disabled=false;$("scanCamera").disabled=$("scanFile").disabled=false;input.value="";}
+}
+function saveScannedTicket(){
+ const t=ensureTrip();if(!t||scanBusy)return;
+ if(scanTripId&&scanTripId!==t.id)return alert("The selected trip changed. Rescan the ticket for this trip.");
+ const v=k=>$("scan"+k).value.trim(),title=v("Title"),date=v("Date"),time=v("Time"),ref=v("Ref"),ticket=v("Ticket"),provider=v("Provider"),location=v("Location"),cost=Number(v("Cost"));
+ if(!title)return alert("Enter a reservation name.");
+ if($("scanDeparture").checked&&(!date||(t.returnDate&&date>t.returnDate)))return alert("Choose a valid departure date before the return date.");
+ if($("scanReminder").checked&&(!date||!time))return alert("Enter a date and time for the reminder.");
+ if($("scanBudget").checked&&(!v("Cost")||!Number.isFinite(cost)||cost<0))return alert("Enter a valid USD cost.");
+ const notes=[ref&&"Confirmation: "+ref,ticket&&"Ticket: "+ticket,v("Seat")&&"Seat: "+v("Seat"),v("Flight")&&"Flight/train: "+v("Flight"),provider&&"Provider: "+provider].filter(Boolean).join(" | ");
+ if(t.bookings.some(x=>x.name===title&&x.date===date&&x.confirmation===ref)||t.itinerary.some(x=>x.title===title&&x.date===date&&x.time===time&&x.notes===notes))return alert("A matching reservation already exists.");
+ t.bookings.push({id:uid(),name:title,provider,confirmation:ref,date,notes});
+ t.itinerary.push({id:uid(),title,date,time,location,notes});
+ for(const [k,val] of [["ticketNumber",ticket],["bookingReference",ref],["seatNumber",v("Seat")],["flightNumber",v("Flight")]])if(val&&!t[k])t[k]=val;
+ if($("scanDeparture").checked){t.departure=date;t.departureTime=time;}
+ if($("scanReminder").checked)t.reminders.push({id:uid(),name:title,date,time,done:false});
+ if($("scanBudget").checked)t.expenses.push({id:uid(),name:title,category:"Other",amount:cost});
+ save();renderAll();scanTripId=null;
+ for(const k of ["Title","Provider","Ref","Ticket","Seat","Flight","Date","Time","Location","Cost"])$("scan"+k).value="";
+ for(const k of ["Departure","Reminder","Budget"])$("scan"+k).checked=false;
+ $("scanReview").open=false;$("scanStatus").textContent="Reservation added to your itinerary.";
 }
 
 init();
