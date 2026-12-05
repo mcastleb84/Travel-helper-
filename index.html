@@ -333,7 +333,7 @@ button:disabled{opacity:.4;cursor:default}
     </div>
   </details></div>
 
-    <div class="card"><details class="home-subject"><summary>🔐 Passport Information</summary><p class="small">Add passport details or a photo in your encrypted document vault.</p><button onclick="showPage('documents')">Open Passport / Document Vault</button></details></div>
+    <div class="card"><details class="home-subject"><summary>🔐 Passport Information</summary><p class="small">Optional: securely store passport details or a photo. No vault is required to use Travel Helper.</p><button onclick="showPage('documents')">Passport Vault Options</button></details></div>
   <div class="card"><details class="home-subject"><summary>🎟️ Tickets & Reservations</summary><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
   <div class="card"><details class="home-subject"><summary>🏨 Hotel / Cruise Accommodation</summary><label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber"><label for="suiteNumber">Suite Number</label><input id="suiteNumber"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel"><button onclick="saveHomeTravelInfo()">Save Accommodation</button></details></div>
 </section>
@@ -514,9 +514,10 @@ button:disabled{opacity:.4;cursor:default}
 <section id="documents" class="page">
  <div class="card"><h2>🔐 Travel Documents & Emergency Info</h2>
  <p class="small">Your document vault is encrypted on this device. Set a strong passphrase and keep it safe: it cannot be recovered. Documents do not sync between devices. Offline access works after this site has been cached and this device retains its browser data.</p>
- <div id="vaultLocked">
+ <div id="vaultChoice"><p><strong>The Passport Vault is optional.</strong> You can use Travel Helper without a passport or passphrase.</p><div class="row"><button type="button" onclick="chooseVault()">Enable / Open Passport Vault</button><button type="button" class="secondary" onclick="showPage('dashboard')">Skip for Now</button></div></div>
+ <div id="vaultLocked" hidden>
   <label for="vaultPass">Vault passphrase (at least 8 characters)</label><input id="vaultPass" type="password" autocomplete="current-password" placeholder="Enter your private passphrase">
-  <button onclick="unlockVault()">🔓 Create / Unlock Vault</button><div id="rememberPassPrompt" hidden role="group" aria-label="Remember passphrase"><p><strong>Would you like this device to remember your vault passphrase?</strong></p><p class="small">Yes asks your browser/password manager to save it. Your browser may decline or ask for confirmation. No means enter it next time.</p><div class="row"><button type="button" onclick="rememberVaultPass(true)">Yes</button><button type="button" class="secondary" onclick="rememberVaultPass(false)">No</button></div></div><p id="vaultStatus" class="small" role="status"></p>
+  <button onclick="unlockVault()">🔓 Create / Unlock Vault</button><button type="button" class="secondary" onclick="lockVault()">Cancel / Skip Vault</button><div id="rememberPassPrompt" hidden role="group" aria-label="Remember passphrase"><p><strong>Would you like this device to remember your vault passphrase?</strong></p><p class="small">Yes asks your browser/password manager to save it. Your browser may decline or ask for confirmation. No means enter it next time.</p><div class="row"><button type="button" onclick="rememberVaultPass(true)">Yes</button><button type="button" class="secondary" onclick="rememberVaultPass(false)">No</button></div></div><p id="vaultStatus" class="small" role="status"></p>
  </div>
  <div id="vaultOpen" hidden>
   <div class="row"><button class="secondary" onclick="lockVault()">🔒 Lock Vault</button><button class="secondary" onclick="showDocumentForm()">+ Add Document</button></div>
@@ -686,7 +687,7 @@ function showPage(id,record=true){
   closeSidebar();
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="tracker")updateCountdown();
-   if(id!=="documents" && typeof lockVault==="function" && vaultKey)lockVault();
+   if(id!=="documents" && typeof lockVault==="function")lockVault();
 }
 
 function renderTripSelect(){
@@ -1409,6 +1410,7 @@ async function rememberVaultPass(yes){
   alert("Save request sent to your browser. Confirm any browser prompt; availability depends on your device.");
  }catch(e){alert("The browser could not save the passphrase automatically. You can save it manually in your password manager.");}
 }
+function chooseVault(){ $("vaultChoice").hidden=true; $("vaultLocked").hidden=false; $("vaultPass").focus(); }
 async function unlockVault(){
  const status=$("vaultStatus"),pass=$("vaultPass").value;
  if(!crypto.subtle||!indexedDB){status.textContent="Secure storage is unavailable in this browser.";return;}
@@ -1433,7 +1435,7 @@ async function unlockVault(){
 }
 function lockVault(){
  vaultKey=null;vaultData=null;editingDoc=-1;pendingVaultPass=null;$("rememberPassPrompt").hidden=true;
- $("vaultLocked").hidden=false;$("vaultOpen").hidden=true;
+ $("vaultChoice").hidden=false;$("vaultLocked").hidden=true;$("vaultOpen").hidden=true;$("vaultPass").value="";$("vaultStatus").textContent="";
  $("documentViewer").hidden=true;$("documentPhotos").replaceChildren();
  $("documentForm").hidden=true;
 }
