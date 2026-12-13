@@ -269,6 +269,7 @@ button:disabled{opacity:.4;cursor:default}
   <button onclick="showPage('booking')">🌴 Book Your Vacation</button>
   <button onclick="openShare()">📤 Share & Export</button>
   <button class="close-button" onclick="closeSidebar()">✕ Close Menu</button>
+<button onclick="showPage('currency')">💱 Currency Converter</button>
 </aside>
 
 <main>
@@ -328,6 +329,7 @@ button:disabled{opacity:.4;cursor:default}
     <div class="row">
       <button onclick="showPage('checklist')">Checklist</button>
       <button onclick="showPage('budget')">Budget</button>
+<button onclick="showPage('currency')">Currency Converter</button>
       <button onclick="showPage('itinerary')">Itinerary</button>
       <button onclick="showPage('tracker')">Time Tracker</button>
     </div>
@@ -549,6 +551,7 @@ button:disabled{opacity:.4;cursor:default}
  </div>
  </div>
 </section>
+<section id="currency" class="page"><div class="card"><h2>💱 Currency Converter</h2><p class="small">Convert between your home currency and your destination currency.</p><label for="fxAmount">Amount</label><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"><label for="fxSearch">Search country or currency</label><input id="fxSearch" type="search" placeholder="Mexico, Euro, JPY..."><label for="fxFrom">From (home currency)</label><select id="fxFrom"></select><button id="fxSwap" class="secondary" type="button">⇅ Reverse currencies</button><label for="fxTo">To (destination currency)</label><select id="fxTo"></select><div class="notice" aria-live="polite"><strong id="fxResult" style="font-size:26px;overflow-wrap:anywhere">—</strong><p id="fxRate"></p><p id="fxStatus" class="small"></p></div><button id="fxRefresh" type="button">Refresh exchange rates</button><p class="small">Indicative rates from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>. Banks and cash exchanges may charge fees. Budget tracker remains in USD.</p></div></section>
 </main>
 
 <div id="shareMenu" class="share-menu" onclick="if(event.target===this)closeShare()">
@@ -1580,6 +1583,28 @@ function saveScannedTicket(){
 
 init();
 updateTravelNav();
+</script>
+<script>
+(()=> {
+const el=id=>document.getElementById(id), key='travelHelperFxV1';
+let data=null, busy=false, prefs={from:'USD',to:'MXN'};
+try{data=JSON.parse(localStorage.getItem(key));prefs={...prefs,...JSON.parse(localStorage.getItem(key+'Prefs'))};}catch{}
+const names=new Intl.DisplayNames(['en'],{type:'currency'});
+const countries=new Intl.DisplayNames(['en'],{type:'region'});
+const fallback='USD EUR GBP CAD MXN JPY AUD NZD CHF CNY INR BSD BBD JMD DOP XCD KYD BRL ARS COP CLP PEN CRC GTQ HNL NIO PAB BZD TTD AWG ANG XCG AED SAR QAR EGP ZAR KES NGN GHS MAD THB SGD HKD KRW PHP IDR MYR VND TWD TRY ILS PLN CZK HUF SEK NOK DKK ISK RON BGN UAH RUB PKR BDT LKR NPR FJD XPF XOF XAF'.split(' ');
+const aliases={EUR:'Europe France Germany Spain Italy Portugal Greece Netherlands Ireland Belgium Austria Finland Croatia Slovakia Slovenia Estonia Latvia Lithuania Luxembourg Malta Cyprus',XCD:'Eastern Caribbean Antigua Barbuda Dominica Grenada Saint Kitts Nevis Saint Lucia Saint Vincent Grenadines Anguilla Montserrat',XOF:'West Africa Benin Burkina Faso Ivory Coast Guinea Bissau Mali Niger Senegal Togo',XAF:'Central Africa Cameroon Chad Congo Gabon Equatorial Guinea Central African Republic',USD:'United States Puerto Rico Ecuador El Salvador Panama US Virgin Islands',GBP:'United Kingdom England Scotland Wales Northern Ireland',XCG:'Curacao Sint Maarten',CHF:'Switzerland Liechtenstein',AUD:'Australia Kiribati Nauru Tuvalu',NZD:'New Zealand Cook Islands Niue',XPF:'French Polynesia New Caledonia Wallis Futuna'};
+function label(c){let region='';try{if(!c.startsWith('X')&&c!=='EUR')region=countries.of(c.slice(0,2));}catch{}return c+' — '+names.of(c)+(region&&region!==c.slice(0,2)?' · '+region:'');}
+function options(){const q=el('fxSearch').value.trim().toLowerCase();const codes=[...new Set([...fallback,...Object.keys(data?.rates||{}),prefs.from,prefs.to])].sort();for(const [id,selected] of [['fxFrom',prefs.from],['fxTo',prefs.to]]){const box=el(id);box.replaceChildren();for(const c of codes){if(c!==selected&&q&&!((label(c)+' '+(aliases[c]||'')).toLowerCase().includes(q)))continue;box.add(new Option(label(c),c));}box.value=selected;}}
+function calc(){const a=Number(el('fxAmount').value),f=prefs.from,t=prefs.to,r=f===t?1:data?.rates?.[t]/data?.rates?.[f];el('fxResult').textContent='—';el('fxRate').textContent='';if(el('fxAmount').value!==''&&Number.isFinite(a)&&a>=0&&Number.isFinite(r)&&r>0&&Number.isFinite(a*r)){el('fxResult').textContent=new Intl.NumberFormat(undefined,{style:'currency',currency:t}).format(a*r)+' '+t;el('fxRate').textContent='1 '+f+' = '+r.toLocaleString(undefined,{maximumSignificantDigits:8})+' '+t;}else if(!Number.isFinite(r)||r<=0)el('fxRate').textContent='Rate unavailable for this currency pair.';}
+function savePrefs(){try{localStorage.setItem(key+'Prefs',JSON.stringify(prefs));}catch{}}
+function status(prefix){el('fxStatus').textContent=prefix+(data?.time_last_update_utc?' • Rates dated '+data.time_last_update_utc:'');}
+async function refresh(){if(busy)return;busy=true;el('fxRefresh').disabled=true;status('Updating rates…');try{const res=await fetch('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error();const next=await res.json();if(next.result!=='success'||next.base_code!=='USD'||!next.rates?.USD)throw Error();data=next;try{localStorage.setItem(key,JSON.stringify(data));}catch{}options();status('Latest available daily rates');}catch{status(data?'Offline or service unavailable — using saved rates':'No rates available. Connect to the internet and retry.');}finally{busy=false;el('fxRefresh').disabled=false;calc();}}
+options();calc();status(data?'Saved rates':'Connect to load rates');
+el('fxAmount').addEventListener('input',calc);el('fxSearch').addEventListener('input',options);
+for(const [id,k] of [['fxFrom','from'],['fxTo','to']])el(id).addEventListener('change',()=>{prefs[k]=el(id).value;savePrefs();options();calc();});
+el('fxSwap').onclick=()=>{[prefs.from,prefs.to]=[prefs.to,prefs.from];savePrefs();options();calc();};el('fxRefresh').onclick=refresh;
+let opened=false;const observer=new MutationObserver(()=>{if(el('currency').classList.contains('active')&&!opened){opened=true;refresh();}});observer.observe(el('currency'),{attributes:true,attributeFilter:['class']});
+})();
 </script>
 </body>
 </html>
