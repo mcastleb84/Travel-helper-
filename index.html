@@ -262,7 +262,7 @@ button:disabled{opacity:.4;cursor:default}
 
 <aside id="sidebar" class="sidebar">
   <h2>✈️ Trip Tools</h2>
-  <button onclick="showPage('dashboard')">🏠 Dashboard</button>
+  <button onclick="showPage('dashboard')">🏠 Dashboard</button><button onclick="showPage('planners')">🗂️ My Vacation Planners</button><button onclick="showPage('history')">🌍 Vacation History</button><button onclick="showPage('profile')">👤 My Profile</button>
   <button onclick="showPage('checklist')">🧳 Travel Checklist</button>
   <button onclick="showPage('budget')">💰 Budget Tracker</button>
   <button onclick="showPage('itinerary')">📅 Travel Itinerary</button>
@@ -293,7 +293,7 @@ button:disabled{opacity:.4;cursor:default}
   </details></div>
 
   <div class="card">
-    <details class="home-subject" open><summary>🌎 My Trips</summary>
+    <details class="home-subject" open><summary>🌎 My Trips</summary><p id="profileGreeting"></p><div class="row"><button onclick="showPage('planners')">All Planners</button><button onclick="showPage('history')">Vacation History</button><button onclick="showPage('profile')">My Profile</button></div>
     <label for="tripSelect">Select Trip</label>
     <select id="tripSelect" onchange="selectTrip()"></select>
     <div class="row">
@@ -556,7 +556,9 @@ button:disabled{opacity:.4;cursor:default}
  </div>
 </section>
 <section id="currency" class="page"><div class="card"><h2>💱 Currency Converter</h2><p class="small">Convert between your home currency and your destination currency.</p><label for="fxAmount">Amount</label><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"><label for="fxSearch">Search country or currency</label><input id="fxSearch" type="search" placeholder="Mexico, Euro, JPY..."><label for="fxFrom">From (home currency)</label><select id="fxFrom"></select><button id="fxSwap" class="secondary" type="button">⇅ Reverse currencies</button><label for="fxTo">To (destination currency)</label><select id="fxTo"></select><div class="notice" aria-live="polite"><strong id="fxResult" style="font-size:26px;overflow-wrap:anywhere">—</strong><p id="fxRate"></p><p id="fxStatus" class="small"></p></div><button id="fxRefresh" type="button">Refresh exchange rates</button><p class="small">Indicative rates from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>. Banks and cash exchanges may charge fees. Budget tracker remains in USD.</p></div></section>
-</main>
+<section id="planners" class="page"><div class="card"><h2>🗂️ My Vacation Planners</h2><p>Plan multiple vacations independently. Each planner keeps its own dates, budget, checklist, tickets and itinerary.</p><button onclick="newTrip()">+ Create Vacation Planner</button><div id="plannerList"></div></div></section>
+<section id="history" class="page"><div class="card"><h2>🌍 Vacation History</h2><p>Mark a vacation completed to keep it in your history. Past return dates are shown as suggestions, not proof of travel.</p><div id="historyStats" class="notice"></div><label for="historySearch">Search vacations</label><input id="historySearch" type="search" placeholder="Destination, trip name or year" oninput="renderVacationLibrary()"><div id="historyList"></div><h3>Past dates — confirm travel</h3><div id="pastTripList"></div></div></section>
+<section id="profile" class="page"><div class="card"><h2>👤 My Profile</h2><img id="profilePhotoPreview" hidden alt="Profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%"><label for="profilePhoto">Profile photo</label><input id="profilePhoto" type="file" accept="image/*"><button class="secondary" onclick="removeProfilePhoto()">Remove photo</button><label for="profileName">Display name</label><input id="profileName" maxlength="100" autocomplete="name"><label for="profileHome">Home city / country</label><input id="profileHome" maxlength="120"><label for="profileBio">About me / travel interests</label><textarea id="profileBio" maxlength="1000"></textarea><label for="profileFavorite">Favorite destination</label><input id="profileFavorite" maxlength="120"><button onclick="saveTravelerProfile()">Save Profile</button><p id="profileStatus" role="status"></p><p class="small">This is a personal profile on this device, not an online account. No password or cloud sync is provided.</p></div></section></main>
 
 <div id="shareMenu" class="share-menu" onclick="if(event.target===this)closeShare()">
   <div class="share-box">
@@ -775,7 +777,7 @@ function saveTripDetails(){
     return;
   }
   save();
-  updateCountdown();renderSavedTravel();
+  updateCountdown();renderSavedTravel();renderVacationLibrary();
   alert("Trip details saved!");
 }
 
@@ -1173,6 +1175,7 @@ function renderBookings(){
 }
 
 function renderAll(){
+  renderVacationLibrary();
   renderSavedTravel();
   renderTripSelect();
   renderDetails();
@@ -1596,6 +1599,19 @@ function renderSavedTravel(open=false){
  const status=$("savedPassportStatus");status.textContent="Checking private vault…";
  getVault().then(record=>{status.textContent=record?"🔒 Private vault saved on this device. Unlock to view passport details and photos.":"No private vault created yet.";}).catch(()=>{status.textContent="Private vault status unavailable.";});
 }
+const PROFILE_KEY="travelHelperProfileV1";let travelerProfile={};try{travelerProfile=JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}catch{}
+let pendingProfilePhoto=travelerProfile.photo||"",profilePhotoBusy=false;
+function profilePreview(){const img=$("profilePhotoPreview");img.hidden=!pendingProfilePhoto;if(pendingProfilePhoto)img.src=pendingProfilePhoto;else img.removeAttribute("src");}
+function loadTravelerProfile(){for(const [id,k] of [["profileName","name"],["profileHome","home"],["profileBio","bio"],["profileFavorite","favorite"]])$(id).value=travelerProfile[k]||"";profilePreview();$("profileGreeting").textContent=travelerProfile.name?"Welcome, "+travelerProfile.name+"!":"";}
+function removeProfilePhoto(){pendingProfilePhoto="";$("profilePhoto").value="";profilePreview();$("profileStatus").textContent="Save Profile to keep this change.";}
+$("profilePhoto").onchange=async()=>{const f=$("profilePhoto").files[0];if(!f)return;profilePhotoBusy=true;try{if(!f.type.startsWith("image/")||f.size>20*1024*1024)throw Error("Choose an image under 20 MB.");const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);pendingProfilePhoto=c.toDataURL("image/jpeg",.8);profilePreview();$("profileStatus").textContent="Photo ready. Save Profile to keep it.";}finally{URL.revokeObjectURL(url);}}catch(e){$("profileStatus").textContent=e.message;}finally{profilePhotoBusy=false;}};
+function saveTravelerProfile(){if(profilePhotoBusy)return;const p={name:$("profileName").value.trim(),home:$("profileHome").value.trim(),bio:$("profileBio").value.trim(),favorite:$("profileFavorite").value.trim(),photo:pendingProfilePhoto};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));travelerProfile=p;loadTravelerProfile();$("profileStatus").textContent="✓ Profile saved.";}catch{$("profileStatus").textContent="Unable to save profile. Check device storage.";}}
+function openVacationPlanner(id){if(!trips.some(t=>t.id===id))return;currentId=id;alertPlayedFor="";save();renderAll();showPage("dashboard");}
+function completeVacation(id,done){const t=trips.find(x=>x.id===id);if(!t)return;if(done&&!confirm("Mark "+t.name+" as a vacation you have taken?"))return;t.completedAt=done?new Date().toISOString():"";save();renderAll();}
+function renderVacationLibrary(){const today=new Date();const localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");const completed=trips.filter(t=>t.completedAt).sort((a,b)=>String(b.returnDate||b.completedAt).localeCompare(String(a.returnDate||a.completedAt)));const active=trips.filter(t=>!t.completedAt);const past=active.filter(t=>t.returnDate&&t.returnDate<localDay);const q=$("historySearch").value.trim().toLowerCase();const match=t=>[t.name,t.destination,t.departure,t.returnDate].join(" ").toLowerCase().includes(q);$("historyStats").textContent=completed.length+" completed vacation"+(completed.length===1?"":"s")+" · "+new Set(completed.map(t=>t.destination.trim().toLowerCase()).filter(Boolean)).size+" unique destinations";
+function fill(id,items,empty){const box=$(id);box.replaceChildren();if(!items.length){box.textContent=empty;return;}for(const t of items){const card=document.createElement("div");card.className="entry";const h=document.createElement("strong");h.textContent=t.name+(t.id===currentId?" · Selected":"");card.append(h);for(const line of [t.destination||"Destination not set",(t.departure||"No departure date")+" — "+(t.returnDate||"No return date"),"Spent: "+money(t.expenses.reduce((sum,e)=>sum+(Number(e.amount)||0),0))]){const p=document.createElement("p");p.textContent=line;card.append(p);}const row=document.createElement("div");row.className="row";for(const [label,fn] of [["Open Planner",()=>openVacationPlanner(t.id)],[t.completedAt?"Move back to planners":"Mark Completed",()=>completeVacation(t.id,!t.completedAt)]]){const b=document.createElement("button");b.textContent=label;b.onclick=fn;row.append(b);}card.append(row);box.append(card);}}
+fill("plannerList",active,"No active planners. Create a new vacation planner.");fill("historyList",completed.filter(match),"No matching completed vacations.");fill("pastTripList",past.filter(match),"No past vacations awaiting confirmation.");}
+loadTravelerProfile();
 init();
 updateTravelNav();
 </script>
