@@ -335,8 +335,8 @@ button:disabled{opacity:.4;cursor:default}
     </div>
   </details></div>
 
-    <div class="card"><details class="home-subject"><summary>🔐 Passport Information</summary><p class="small">Optional: securely store passport details or a photo. No vault is required to use Travel Helper.</p><button onclick="showPage('documents')">Passport Vault Options</button></details></div>
-  <div class="card"><details class="home-subject"><summary>🎟️ Tickets & Reservations</summary><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
+    <div class="card"><details class="home-subject"><summary>🔐 Passport Information</summary><p id="savedPassportStatus" class="small" role="status"></p><p class="small">Optional: securely store passport details or a photo. No vault is required to use Travel Helper.</p><button onclick="showPage('documents')">Passport Vault Options</button></details></div>
+  <div class="card"><details class="home-subject"><summary>🎟️ Tickets & Reservations</summary><div id="savedTicketCards" class="no-print"></div><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
   <div class="card"><details class="home-subject"><summary>🏨 Hotel / Cruise Accommodation</summary><label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber"><label for="suiteNumber">Suite Number</label><input id="suiteNumber"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel"><button onclick="saveHomeTravelInfo()">Save Accommodation</button></details></div>
 </section>
 
@@ -755,7 +755,7 @@ function renderDetails(){
 function saveHomeTravelInfo(){
  const t=ensureTrip();if(!t)return;
  for(const key of ["hotelName","roomNumber","hotelPhone","suiteNumber","ticketNumber","bookingReference","seatNumber","flightNumber"])t[key]=$(key).value.trim();
- save();alert("Travel information saved!");
+ save();renderSavedTravel(true);alert("Travel information saved!");
 }
 function saveTripDetails(){
   const t=ensureTrip();
@@ -771,7 +771,7 @@ function saveTripDetails(){
     return;
   }
   save();
-  updateCountdown();
+  updateCountdown();renderSavedTravel();
   alert("Trip details saved!");
 }
 
@@ -1169,6 +1169,7 @@ function renderBookings(){
 }
 
 function renderAll(){
+  renderSavedTravel();
   renderTripSelect();
   renderDetails();
   renderChecklist();
@@ -1440,7 +1441,7 @@ function lockVault(){
  vaultKey=null;vaultData=null;editingDoc=-1;pendingVaultPass=null;$("rememberPassPrompt").hidden=true;
  $("vaultChoice").hidden=false;$("vaultLocked").hidden=true;$("vaultOpen").hidden=true;$("vaultPass").value="";$("vaultStatus").textContent="";
  $("documentViewer").hidden=true;$("documentPhotos").replaceChildren();
- $("documentForm").hidden=true;
+ $("documentForm").hidden=true;$("documentList").replaceChildren();for(const id of ["docTraveler","docNumber","docIssuer","docIssued","docExpires","docFront","docBack"])$(id).value="";
 }
 function showDocumentForm(i=-1){
  editingDoc=i;
@@ -1468,7 +1469,7 @@ async function saveDocument(){
  const previous=structuredClone(vaultData);
  if(editingDoc>=0)vaultData.documents[editingDoc]=d;else vaultData.documents.push(d);
  try{await persistVault();}catch(e){vaultData=previous;throw e;}
- cancelDocument();renderDocuments();
+ cancelDocument();renderDocuments();$("documentList").scrollIntoView({block:"nearest"});alert("Document saved securely.");
  }catch(e){alert(e.message||"Could not save document. Check device storage.");}
 }
 function renderDocuments(){
@@ -1480,6 +1481,7 @@ function renderDocuments(){
  const days=d.expires?Math.ceil((new Date(d.expires+"T12:00:00")-new Date())/86400000):null;
  info.textContent="Expires: "+(d.expires||"Not provided")+(days!==null&&days<=365?" · "+(days<0?"EXPIRED":days+" days remaining"):"");
  entry.append(info);
+ const saved=document.createElement("p");saved.className="small";saved.textContent="✓ Saved securely"+(d.number?" · Number ending "+d.number.slice(-3):"")+(d.front||d.back?" · Photo attached":"");entry.append(saved);
  for(const [label,fn,cls] of [["View",()=>viewDocument(i),"secondary"],["Edit",()=>showDocumentForm(i),"secondary"],["Delete",()=>deleteDocument(i),"danger"]]){
  const b=document.createElement("button");b.textContent=label;b.className=cls;b.style.marginRight="7px";b.onclick=fn;entry.append(b);
  }
@@ -1495,7 +1497,7 @@ function viewDocument(i){
  const img=document.createElement("img");img.src=value;img.alt=label;img.style.cssText="display:block;width:100%;max-height:420px;object-fit:contain;margin-bottom:12px";
  box.append(heading,img);
  }
- if(!box.childNodes.length)box.textContent="No photos uploaded for this document.";
+ const details=document.createElement("div");for(const [label,value] of [["Traveler",d.traveler],["Document type",d.type],["Number",d.number],["Issuer",d.issuer],["Issued",d.issued],["Expires",d.expires]]){if(value){const p=document.createElement("p");p.textContent=label+": "+value;details.append(p);}}box.prepend(details);
  $("documentViewer").hidden=false;$("documentForm").hidden=true;
 }
 function closeDocumentViewer(){$("documentPhotos").replaceChildren();$("documentViewer").hidden=true;}
@@ -1578,9 +1580,18 @@ function saveScannedTicket(){
  save();renderAll();scanTripId=null;
  for(const k of ["Title","Provider","Ref","Ticket","Seat","Flight","Date","Time","Location","Cost"])$("scan"+k).value="";
  for(const k of ["Departure","Reminder","Budget"])$("scan"+k).checked=false;
- $("scanReview").open=false;$("scanStatus").textContent="Reservation added to your itinerary.";
+ $("scanReview").open=false;$("scanStatus").textContent="Reservation saved. View it under Tickets & Reservations below.";
 }
 
+function renderSavedTravel(open=false){
+ const box=$("savedTicketCards"),t=currentTrip();box.replaceChildren();
+ const add=(title,fields)=>{const card=document.createElement("div");card.className="notice";const h=document.createElement("strong");h.textContent="✓ "+title;card.append(h);for(const [label,value] of fields){if(!value)continue;const p=document.createElement("p");p.style.margin="5px 0";p.textContent=label+": "+value;card.append(p);}box.append(card);};
+ if(t){const fields=[["Ticket",t.ticketNumber],["Confirmation",t.bookingReference],["Seat",t.seatNumber],["Flight / train",t.flightNumber]];if(fields.some(x=>x[1]))add("Saved ticket",fields);for(const b of t.bookings||[])add(b.name||"Saved reservation",[["Provider",b.provider],["Confirmation",b.confirmation],["Date",b.date],["Details",b.notes]]);}
+ if(!box.childNodes.length)box.textContent="No tickets saved for this trip.";
+ else if(open||t)box.closest("details").open=true;
+ const status=$("savedPassportStatus");status.textContent="Checking private vault…";
+ getVault().then(record=>{status.textContent=record?"🔒 Private vault saved on this device. Unlock to view passport details and photos.":"No private vault created yet.";}).catch(()=>{status.textContent="Private vault status unavailable.";});
+}
 init();
 updateTravelNav();
 </script>
