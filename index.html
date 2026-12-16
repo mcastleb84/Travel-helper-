@@ -1542,7 +1542,7 @@ async function scanTravelTicket(input){
  for(const k of ["Title","Provider","Ref","Ticket","Seat","Flight","Date","Time","Location","Cost"])$("scan"+k).value="";
  for(const k of ["Departure","Reminder","Budget"])$("scan"+k).checked=false;
  const status=$("scanStatus");
- let worker;
+ let worker,autoApply=false;
  try{
  if(file.size>20*1024*1024)throw Error("Choose a file under 20 MB.");
  status.textContent="Reading ticket…";
@@ -1568,11 +1568,12 @@ async function scanTravelTicket(input){
  if(tm){let h=Number(tm[1]);if(tm[3])h=h%12+(tm[3].toUpperCase()==="PM"?12:0);if(h<24&&Number(tm[2])<60)set("Time",String(h).padStart(2,"0")+":"+tm[2]);}
  set("Location",get(/(?:location|venue|departure port|airport)\s*[:\-]\s*([^\n]+)/i));
  set("Cost",get(/(?:total|amount paid|ticket price)\s*[:\-]?\s*(?:USD\s*)?\$\s*([\d,]+(?:\.\d{2})?)/i).replace(/,/g,""));
- if(currentId!==scanTripId)throw Error("Trip changed during scan. Please scan again.");const ref=$("scanRef").value,ticket=$("scanTicket").value;let applied=[];if(ref&&!t.bookingReference){t.bookingReference=ref;applied.push("booking number");}if(ticket&&!t.ticketNumber){t.ticketNumber=ticket;applied.push("ticket number");}if(applied.length){save();renderDetails();renderSavedTravel(true);renderVacationLibrary();}status.textContent=applied.length?"Automatically applied "+applied.join(" and ")+" to this trip. Review for accuracy and tap Save Reservation to keep the remaining details.":ref||ticket?"Numbers detected. Review and save reservation; existing trip numbers were not overwritten.":raw.trim()?"Text recognized, but no reliable booking or ticket number found. Enter or correct the details below.":"No readable text found. Enter details manually.";
+ if(currentId!==scanTripId)throw Error("Trip changed during scan. Please scan again.");const ref=$("scanRef").value,ticket=$("scanTicket").value;autoApply=Boolean(ref||ticket);status.textContent=autoApply?"Booking recognized. Saving…":raw.trim()?"Text recognized, but no reliable booking or ticket number found. Enter details below.":"No readable text found. Enter details manually.";
  }catch(e){status.textContent="Unable to scan this file. Try a clear screenshot or enter details manually.";}
  finally{if(worker)try{await worker.terminate();}catch(e){}scanBusy=false;$("scanSave").disabled=false;$("scanCamera").disabled=$("scanFile").disabled=false;input.value="";}
+ if(autoApply&&currentId===scanTripId)saveScannedTicket(true);
 }
-function saveScannedTicket(){
+function saveScannedTicket(automatic=false){
  const t=ensureTrip();if(!t||scanBusy)return;
  if(scanTripId&&scanTripId!==t.id)return alert("The selected trip changed. Rescan the ticket for this trip.");
  const v=k=>$("scan"+k).value.trim(),title=v("Title"),date=v("Date"),time=v("Time"),ref=v("Ref"),ticket=v("Ticket"),provider=v("Provider"),location=v("Location"),cost=Number(v("Cost"));
@@ -1581,7 +1582,7 @@ function saveScannedTicket(){
  if($("scanReminder").checked&&(!date||!time))return alert("Enter a date and time for the reminder.");
  if($("scanBudget").checked&&(!v("Cost")||!Number.isFinite(cost)||cost<0))return alert("Enter a valid USD cost.");
  const notes=[ref&&"Confirmation: "+ref,ticket&&"Ticket: "+ticket,v("Seat")&&"Seat: "+v("Seat"),v("Flight")&&"Flight/train: "+v("Flight"),provider&&"Provider: "+provider].filter(Boolean).join(" | ");
- if(t.bookings.some(x=>x.name===title&&x.date===date&&x.confirmation===ref)||t.itinerary.some(x=>x.title===title&&x.date===date&&x.time===time&&x.notes===notes))return alert("A matching reservation already exists.");
+ if(t.bookings.some(x=>x.name===title&&x.date===date&&x.confirmation===ref)||t.itinerary.some(x=>x.title===title&&x.date===date&&x.time===time&&x.notes===notes)){if(automatic){$("scanStatus").textContent="Matching reservation already saved.";return;}return alert("A matching reservation already exists.");}
  t.bookings.push({id:uid(),name:title,provider,confirmation:ref,ticketNumber:ticket,date,notes});
  t.itinerary.push({id:uid(),title,date,time,location,notes});
  for(const [k,val] of [["ticketNumber",ticket],["bookingReference",ref],["seatNumber",v("Seat")],["flightNumber",v("Flight")]])if(val&&!t[k])t[k]=val;
@@ -1591,7 +1592,7 @@ function saveScannedTicket(){
  save();renderAll();scanTripId=null;
  for(const k of ["Title","Provider","Ref","Ticket","Seat","Flight","Date","Time","Location","Cost"])$("scan"+k).value="";
  for(const k of ["Departure","Reminder","Budget"])$("scan"+k).checked=false;
- $("scanReview").open=false;$("scanStatus").textContent="Reservation saved. View it under Tickets & Reservations below.";
+ $("scanReview").open=false;$("scanStatus").textContent=automatic?"Reservation automatically saved. Verify the booking details on your trip dashboard.":"Reservation saved. View it under Tickets & Reservations below.";
 }
 
 function bookingNumberLines(t){if(!t)return [];const lines=[];const add=(label,value)=>{if(value&&!lines.some(x=>x[1]===String(value)))lines.push([label,String(value)]);};add("Booking / confirmation #",t.bookingReference);add("Ticket #",t.ticketNumber);for(const b of t.bookings||[]){add((b.name||"Reservation")+" confirmation #",b.confirmation);add((b.name||"Reservation")+" ticket #",b.ticketNumber||String(b.notes||"").match(/(?:^| \| )Ticket: ([^|]+)/)?.[1]?.trim());}return lines;}
