@@ -245,6 +245,26 @@ button:disabled{opacity:.4;cursor:default}
  
 #appearancePanel{position:fixed;inset:0;z-index:3000;background:#0009;padding:16px;overflow:auto}#appearancePanel[hidden]{display:none}#appearancePanel .appearance-box{max-width:520px;margin:20px auto;background:white;color:#183047;padding:18px;border-radius:15px}#appearancePanel label{color:#183047}#appearancePanel input,#appearancePanel select{background:white;color:#183047}#appearancePanel input[type=color]{height:44px;padding:4px}.appearance-photo{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin:0 0 12px}.appearance-photo[hidden]{display:none}.custom-surface{background:var(--surface-bg)!important;color:var(--surface-fg)!important}.custom-surface :is(h2,h3,summary,label,.small,.muted){color:inherit}.custom-surface button:not(.danger):not(.secondary){background:var(--surface-accent);color:var(--surface-button-text)}.custom-surface .stat,.custom-surface .notice,.custom-surface .category-title,.custom-surface .packing-chart th{background:var(--surface-bg);color:inherit;border:1px solid currentColor}.custom-surface input,.custom-surface select,.custom-surface textarea{color:#183047;background:white}.custom-surface .ticker-settings{color:#183047}.custom-surface .ticker-settings label{color:#183047}@media print{#appearancePanel,.appearance-photo{display:none!important}}
 .home-trip-choice{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:12px}.home-trip-choice strong,.home-trip-choice span{display:block}.home-trip-choice strong{font-size:18px;margin-bottom:5px}.home-trip-choice span{font-size:13px;margin-top:4px}.vacation-swipe{position:relative;overflow:hidden;border-radius:12px;margin:10px 0;padding-right:38px}.vacation-swipe-front{position:relative;z-index:1;background:inherit;transition:transform .2s;touch-action:pan-y}.vacation-swipe-front .home-trip-choice{margin:0}.vacation-swipe-delete{position:absolute;right:38px;top:0;bottom:0;width:86px;margin:0;visibility:hidden}.vacation-swipe.revealed .vacation-swipe-delete{visibility:visible}.vacation-swipe.revealed .vacation-swipe-front{transform:translateX(-90px)}.vacation-swipe-toggle{position:absolute;right:0;top:0;width:34px;padding:8px 0;z-index:2}.front-booking-numbers{display:grid;gap:8px;margin-top:10px}.front-booking-numbers>div{border:1px solid currentColor;border-radius:10px;padding:10px;overflow-wrap:anywhere}.front-booking-numbers span,.front-booking-numbers strong{display:block}.front-booking-numbers span{font-size:12px}.front-booking-numbers strong{font-size:20px;letter-spacing:.5px}.home-trip-choice .home-booking-number{font-weight:700;overflow-wrap:anywhere}</style>
+<style>
+/* Personal layout editor */
+.layout-hold{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.layout-edit-trigger{font-size:13px;padding:9px 12px;margin:0 0 10px;min-height:36px}
+#layoutDialog{width:min(94vw,530px);max-height:88dvh;padding:0;border:0;border-radius:16px;color:#183047;background:#fff;box-shadow:0 14px 60px #10243b55;overflow:hidden}
+#layoutDialog::backdrop{background:#10243baa}
+.layout-shell{display:flex;flex-direction:column;max-height:88dvh;padding:18px;gap:10px}
+.layout-shell h2,.layout-shell p{margin:0}
+.layout-rows{overflow-y:auto;min-height:0;overscroll-behavior:contain;flex:1}
+.layout-row{display:flex;align-items:center;gap:8px;margin:6px 0;padding:8px;border:1px solid #d8e2ea;border-radius:10px;background:#f7fafc;min-height:54px}
+.layout-row.is-moving{border-color:#087caa;background:#e0f4fc;box-shadow:0 2px 8px #087caa44}
+.layout-row-label{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650;font-size:15px}
+.layout-handle{touch-action:none;cursor:grab;font-size:22px;line-height:1;min-width:44px;min-height:44px;padding:6px;background:#e7eef5;color:#183047;user-select:none;-webkit-user-select:none}
+.layout-handle:active{cursor:grabbing}
+.layout-step{min-width:38px;min-height:44px;padding:6px}
+.layout-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.layout-actions button{flex:1}
+.layout-error{color:#b42336;font-size:13px}
+@media print{#layoutDialog,.layout-edit-trigger{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -1635,7 +1655,7 @@ function openVacationPlanner(id){if(!trips.some(t=>t.id===id))return;currentId=i
 function completeVacation(id,done){const t=trips.find(x=>x.id===id);if(!t)return;if(done&&!confirm("Mark "+t.name+" as a vacation you have taken?"))return;t.completedAt=done?new Date().toISOString():"";save();renderAll();}
 function deleteVacationHistory(id){const t=trips.find(x=>x.id===id);if(!t)return;if(!confirm("Permanently delete "+t.name+" from history AND its planner, including saved tickets, expenses and itinerary?"))return;trips=trips.filter(x=>x.id!==id);if(!trips.length)trips=[freshTrip("My First Trip")];if(currentId===id){currentId=trips[0].id;alertPlayedFor="";}save();renderAll();}
 function deleteAllVacations(history){const ids=history?trips.filter(t=>t.completedAt||t.destination||t.departure||t.returnDate||t.name!=="My First Trip").map(t=>t.id):homeVacationItems().map(t=>t.id);if(!ids.length)return alert("No vacations to delete.");if(!confirm("Permanently delete all "+ids.length+" vacations in this list, including their saved planner information? This cannot be undone."))return;trips=trips.filter(t=>!ids.includes(t.id));if(!trips.length)trips=[freshTrip("My First Trip")];if(!trips.some(t=>t.id===currentId)){currentId=trips[0].id;alertPlayedFor="";}save();renderAll();}
-function swipeVacation(node,id){const wrap=document.createElement("div");wrap.className="vacation-swipe";const del=document.createElement("button");del.type="button";del.className="danger vacation-swipe-delete";del.textContent="Delete";del.onclick=()=>deleteVacationHistory(id);const front=document.createElement("div");front.className="vacation-swipe-front";front.append(node);wrap.append(del,front);let x=0,y=0,drag=false,open=false;function reveal(v){open=v;wrap.classList.toggle("revealed",v);del.tabIndex=v?0:-1;del.setAttribute("aria-hidden",String(!v));}reveal(false);front.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;drag=false;},{passive:true});front.addEventListener("touchmove",e=>{const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.4){drag=true;reveal(dx<0);}}, {passive:true});front.addEventListener("click",e=>{if(drag||open){e.preventDefault();e.stopImmediatePropagation();drag=false;reveal(false);}},true);const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary vacation-swipe-toggle";toggle.textContent="⋯";toggle.setAttribute("aria-label","Show delete option");toggle.onclick=()=>reveal(!open);wrap.append(toggle);return wrap;}
+function swipeVacation(node,id){const wrap=document.createElement("div");wrap.className="vacation-swipe";wrap.dataset.layoutTrip=String(id);const del=document.createElement("button");del.type="button";del.className="danger vacation-swipe-delete";del.textContent="Delete";del.onclick=()=>deleteVacationHistory(id);const front=document.createElement("div");front.className="vacation-swipe-front";front.append(node);wrap.append(del,front);let x=0,y=0,drag=false,open=false;function reveal(v){open=v;wrap.classList.toggle("revealed",v);del.tabIndex=v?0:-1;del.setAttribute("aria-hidden",String(!v));}reveal(false);front.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;drag=false;},{passive:true});front.addEventListener("touchmove",e=>{const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.4){drag=true;reveal(dx<0);}}, {passive:true});front.addEventListener("click",e=>{if(drag||open){e.preventDefault();e.stopImmediatePropagation();drag=false;reveal(false);}},true);const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary vacation-swipe-toggle";toggle.textContent="⋯";toggle.setAttribute("aria-label","Show delete option");toggle.onclick=()=>reveal(!open);wrap.append(toggle);return wrap;}
 function homeVacationItems(){const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");return trips.filter(t=>!t.completedAt&&(!t.returnDate||t.returnDate>=today)&&(t.name!=="My First Trip"||t.destination||t.departure||t.type));}
 function renderHomeTrips(){const box=$("homeTripList");box.replaceChildren();const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");const items=trips.filter(t=>!t.completedAt&&(!t.returnDate||t.returnDate>=today)&&(t.name!=="My First Trip"||t.destination||t.departure||t.type)).sort((a,b)=>(a.departure||"9999").localeCompare(b.departure||"9999"));if(!items.length){box.textContent="No current trips yet. Tap New Trip to start planning.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="home-trip-choice";const title=document.createElement("strong");title.textContent=t.name;const detail=document.createElement("span");detail.textContent=[t.type||"Trip type not set",t.destination||"Destination not set"].join(" · ");const date=document.createElement("span");date.textContent=t.departure?(t.departure+(t.returnDate?" — "+t.returnDate:"")):"Dates not set";b.append(title,detail,date);for(const [label,value] of bookingNumberLines(t)){const line=document.createElement("span");line.className="home-booking-number";line.textContent=label+": "+value;b.append(line);}b.onclick=()=>openVacationPlanner(t.id);box.append(swipeVacation(b,t.id));}}
 function renderVacationLibrary(){renderHomeTrips();const today=new Date();const localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");const completed=trips.filter(t=>t.completedAt).sort((a,b)=>String(b.returnDate||b.completedAt).localeCompare(String(a.returnDate||a.completedAt)));const active=trips.filter(t=>!t.completedAt);const past=active.filter(t=>t.returnDate&&t.returnDate<localDay);const recorded=trips.filter(t=>t.completedAt||t.destination||t.departure||t.returnDate||t.name!=="My First Trip").sort((a,b)=>String(b.departure||b.returnDate||b.completedAt||"").localeCompare(String(a.departure||a.returnDate||a.completedAt||"")));const q=$("historySearch").value.trim().toLowerCase();const match=t=>[t.name,t.destination,t.departure,t.returnDate].join(" ").toLowerCase().includes(q);$("historyStats").textContent=recorded.length+" saved planners · "+completed.length+" completed vacation"+(completed.length===1?"":"s")+" · "+new Set(completed.map(t=>t.destination.trim().toLowerCase()).filter(Boolean)).size+" unique destinations";
@@ -1688,5 +1708,157 @@ for(const [id,k] of [["appearanceBg","bg"],["appearanceFg","fg"],["appearanceAcc
 el("appearanceReset").onclick=()=>{const id=select.value;delete prefs[id];apply(id);sync();persist();el("appearanceStatus").textContent="Selected section restored to default.";};el("appearanceResetAll").onclick=()=>{if(!confirm("Restore all page colors and remove custom appearance photos? Your trips and profile will remain."))return;prefs={};for(const id of targets.keys())apply(id);sync();persist();};el("appearanceRemove").onclick=()=>{if(prefs[select.value])delete prefs[select.value].photo;apply(select.value);persist();};
 el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0],target=select.value;if(!file)return;try{if(!file.type.startsWith("image/")||file.size>20*1024*1024)throw Error("Choose an image under 20 MB.");const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);prefs[target]={...defaults,...prefs[target],photo:c.toDataURL("image/jpeg",.72)};apply(target);persist();}finally{URL.revokeObjectURL(url);}}catch(e){el("appearanceStatus").textContent=e.message||"Could not open photo.";}};for(const id of targets.keys())if(prefs[id])apply(id);
 })();
-</script></body>
+</script><script>
+(()=>{
+  "use strict";
+  const key="travelHelperLayoutV1", groups=new Map();
+  let prefs={};try{const raw=JSON.parse(localStorage.getItem(key)||"{}");if(raw&&typeof raw==="object"&&!Array.isArray(raw))prefs=raw;}catch{}
+  const dialog=document.createElement("dialog");dialog.id="layoutDialog";dialog.setAttribute("aria-labelledby","layoutTitle");dialog.className="no-print";
+  dialog.innerHTML='<div class="layout-shell"><h2 id="layoutTitle">Rearrange layout</h2><p class="small" id="layoutInstructions">Drag the handles or use the up and down buttons. Tap Done to save your order.</p><div class="layout-rows" id="layoutRows"></div><p class="small" id="layoutFeedback" role="status" aria-live="polite"></p><div class="layout-actions"><button type="button" class="secondary" id="layoutReset">Default order</button><button type="button" class="secondary" id="layoutCancel">Cancel</button><button type="button" id="layoutDone">Done</button></div></div>';
+  document.body.append(dialog);
+  const rows=dialog.querySelector(".layout-rows"),feedback=dialog.querySelector("#layoutFeedback");
+  let active=null,draft=[],returnFocus=null,resetRequested=false,drag=null,frame=0,hold=null,suppressUntil=0,suppressNode=null;
+  const direct=(parent,selector)=>Array.from(parent.children).filter(n=>n.matches(selector));
+  const stored=id=>Array.isArray(prefs[id])?prefs[id].filter(x=>typeof x==="string"):[];
+  function ordered(items,order){
+    const rank=new Map(order.map((id,i)=>[id,i]));
+    return items.slice().sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
+  }
+  function apply(group,order=stored(group.id)){
+    const items=group.items(),next=ordered(items,order);
+    if(items.some((item,i)=>item.id!==next[i].id)){
+      // Reuse the original DOM nodes, preserving input values and handlers.
+      for(const item of next)group.parent.insertBefore(item.node,group.anchor||null);
+    }
+  }
+  function persist(){
+    try{localStorage.setItem(key,JSON.stringify(prefs));return true;}catch{return false;}
+  }
+  function trigger(group,host,before){
+    const b=document.createElement("button");b.type="button";b.className="secondary no-print layout-edit-trigger";b.textContent=group.button||"☷ Rearrange sections";b.onclick=()=>open(group,b);
+    host.insertBefore(b,before||null);return b;
+  }
+  function registerStatic(id,title,parent,nodes,label,handles,button,before,anchor){
+    if(nodes.length<2)return;
+    const original=nodes.map((node,i)=>({node,id:id+"-"+i,label:label(node,i)}));
+    const group={id,title,parent,anchor,items:()=>Array.from(parent.children).map(n=>original.find(x=>x.node===n)).filter(Boolean),defaults:()=>original.slice(),button};
+    groups.set(id,group);
+    for(const item of original){for(const h of handles(item.node)){h.dataset.layoutGroup=id;h.classList.add("layout-hold");h.title="Press and hold to rearrange";}}
+    trigger(group,parent,before);apply(group);
+  }
+  const cardLabel=(n,i)=>n.querySelector("#selectedTripHeading")?"Selected Trip & Booking Numbers":n.querySelector("h2,summary")?.textContent.trim()||Array.from(n.querySelectorAll("button")).map(b=>b.textContent.trim()).join(" / ")||"Section "+(i+1);
+  const cardHandles=n=>{const h=n.querySelector("h2,summary");return h?[h]:Array.from(n.querySelectorAll(":scope > button"));};
+  for(const page of document.querySelectorAll("main > .page")){
+    const parent=page.id==="tracker"?document.getElementById("trackerOverview"):page;
+    const cards=direct(parent,".card");
+    registerStatic("sections-"+page.id,"Rearrange "+(page.id==="dashboard"?"trip details":page.id==="home"?"home screen":page.id)+" sections",parent,cards,cardLabel,cardHandles,"☷ Rearrange sections",cards[0],null);
+  }
+  const sidebar=document.getElementById("sidebar"),close=sidebar.querySelector(".close-button");
+  // Keep the close action separate from movable navigation links.
+  sidebar.append(close);
+  const menu=direct(sidebar,"button:not(.close-button)");
+  registerStatic("side-menu","Rearrange side menu",sidebar,menu,n=>n.textContent.trim(),n=>[n],"☷ Rearrange menu",menu[0],close);
+  const quick=document.querySelector("#dashboard .card:has(button[onclick=\"showPage('checklist')\"]) .row");
+  if(quick){
+    const buttons=direct(quick,"button");
+    registerStatic("quick-access","Rearrange quick access",quick,buttons,n=>n.textContent.trim(),n=>[n],"☷ Rearrange shortcuts",buttons[0],null);
+  }
+  // Trip data is never changed by a layout preference. Each list has its own order.
+  for(const [id,title] of [["homeTripList","Upcoming & current trips"],["plannerList","Vacation planners"],["historyList","Vacation history"]]){
+    const parent=document.getElementById(id);if(!parent)continue;
+    let normal=[],lastNodes=[];
+    const group={id:"list-"+id,title:"Rearrange "+title.toLowerCase(),parent,button:"☷ Rearrange trips",items:()=>{
+      return direct(parent,".vacation-swipe[data-layout-trip]").map(node=>({node,id:node.dataset.layoutTrip,label:node.querySelector(".vacation-swipe-front strong")?.textContent.trim()||"Trip"}));
+    },defaults:()=>normal.slice()};
+    groups.set(group.id,group);
+    const b=trigger(group,parent.parentElement,parent);
+    function refresh(){
+      const items=group.items();
+      if(items.length!==lastNodes.length||items.some(x=>!lastNodes.includes(x.node))){normal=items.slice();lastNodes=items.map(x=>x.node);}
+      for(const item of items){const h=item.node.querySelector(".home-trip-choice, .vacation-swipe-front strong");if(h){h.dataset.layoutGroup=group.id;h.classList.add("layout-hold");h.title="Press and hold to rearrange trips";}}
+      b.hidden=items.length<2;apply(group);
+    }
+    new MutationObserver(refresh).observe(parent,{childList:true});refresh();
+  }
+  function open(group,origin){
+    if(dialog.open||group.items().length<2)return;
+    active=group;draft=group.items().map(x=>({id:x.id,label:x.label}));returnFocus=origin;resetRequested=false;
+    dialog.querySelector("#layoutTitle").textContent=group.title;feedback.textContent="";draw();dialog.showModal();
+  }
+  function updateSteps(){
+    Array.from(rows.children).forEach((r,i)=>{r.querySelector(".layout-up").disabled=i===0;r.querySelector(".layout-down").disabled=i===rows.children.length-1;});
+  }
+  function syncDraft(){const byId=new Map(draft.map(x=>[x.id,x]));draft=Array.from(rows.children).map(r=>byId.get(r.dataset.layoutId));updateSteps();}
+  function move(row,delta){
+    const items=Array.from(rows.children),i=items.indexOf(row),j=i+delta;if(j<0||j>=items.length)return;
+    rows.insertBefore(row,delta<0?items[j]:items[j].nextSibling);syncDraft();
+    feedback.textContent=row.querySelector(".layout-row-label").textContent+" moved to position "+(j+1)+".";
+  }
+  function draw(){
+    rows.replaceChildren();
+    for(const item of draft){
+      const r=document.createElement("div");r.className="layout-row";r.dataset.layoutId=item.id;
+      const handle=document.createElement("span");handle.className="layout-handle";handle.textContent="☰";handle.setAttribute("aria-hidden","true");handle.setAttribute("title","Drag to reorder");
+      const label=document.createElement("span");label.className="layout-row-label";label.textContent=item.label;
+      const up=document.createElement("button"),down=document.createElement("button");
+      for(const [b,delta,cls,symbol] of [[up,-1,"layout-up","↑"],[down,1,"layout-down","↓"]]){
+        b.type="button";b.className="secondary layout-step "+cls;b.textContent=symbol;b.setAttribute("aria-label","Move "+item.label+(delta<0?" up":" down"));b.onclick=()=>move(r,delta);
+      }
+      r.append(handle,label,up,down);rows.append(r);
+      handle.addEventListener("pointerdown",e=>{
+        if(!e.isPrimary||e.button!==0||drag)return;e.preventDefault();dialog.setPointerCapture(e.pointerId);drag={row:r,id:e.pointerId,y:e.clientY};r.classList.add("is-moving");frame=requestAnimationFrame(tick);
+      });
+
+    }
+    updateSteps();
+  }
+  function reposition(){
+    if(!drag)return;
+    const others=Array.from(rows.children).filter(n=>n!==drag.row);
+    const target=others.find(n=>drag.y<n.getBoundingClientRect().top+n.getBoundingClientRect().height/2)||null;
+    if(drag.row.nextElementSibling!==target)rows.insertBefore(drag.row,target);
+
+  }
+  function tick(){
+    if(!drag)return;const b=rows.getBoundingClientRect(),y=drag.y;
+    if(y<b.top+44)rows.scrollTop-=12;else if(y>b.bottom-44)rows.scrollTop+=12;
+    reposition();if(drag)frame=requestAnimationFrame(tick);
+  }
+  function stopDrag(){
+    if(!drag)return;const d=drag;drag=null;cancelAnimationFrame(frame);d.row.classList.remove("is-moving");syncDraft();try{if(dialog.hasPointerCapture(d.id))dialog.releasePointerCapture(d.id);}catch{}
+  }
+  // Capture on the stationary dialog so moving rows does not interrupt touch dragging.
+  dialog.addEventListener("pointermove",e=>{if(drag?.id===e.pointerId){drag.y=e.clientY;reposition();}});
+  for(const ev of ["pointerup","pointercancel","lostpointercapture"])dialog.addEventListener(ev,e=>{if(drag?.id===e.pointerId)stopDrag();});
+  dialog.querySelector("#layoutReset").onclick=()=>{if(!active)return;stopDrag();draft=active.defaults().map(x=>({id:x.id,label:x.label}));resetRequested=true;draw();feedback.textContent="Default order restored. Tap Done to save.";};
+  dialog.querySelector("#layoutCancel").onclick=()=>dialog.close();
+  dialog.querySelector("#layoutDone").onclick=()=>{
+    if(!active)return;stopDrag();if(resetRequested){const ids=active.defaults().map(x=>x.id);if(ids.every((id,i)=>draft[i]?.id===id)){delete prefs[active.id]; // Restore original order, including for filtered trip lists.
+        const original=active.defaults();for(const item of original)active.parent.insertBefore(item.node,active.anchor||null);
+      }else prefs[active.id]=draft.map(x=>x.id);
+    }else{
+      // Keep preferences for trips temporarily hidden by search or filters.
+      const visible=draft.map(x=>x.id),prior=stored(active.id),remaining=visible.slice();
+      const merged=prior.map(id=>visible.includes(id)?remaining.shift():id);prefs[active.id]=[...merged,...remaining];
+    }
+    apply(active);
+    if(!persist()){feedback.textContent="Order applied, but this device could not save it. Free up browser storage and tap Done again.";return;}
+    dialog.close();
+  };
+  dialog.addEventListener("close",()=>{stopDrag();active=null;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
+  function clearHold(){if(hold){clearTimeout(hold.timer);hold=null;}}
+  document.addEventListener("pointerdown",e=>{
+    if(dialog.open||!e.isPrimary||e.button!==0)return;
+    const h=e.target.closest?.("[data-layout-group]"),g=h&&groups.get(h.dataset.layoutGroup);if(!g||g.items().length<2)return;
+    clearHold();hold={node:h,x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>{
+      if(!hold)return;suppressNode=h;suppressUntil=Date.now()+1200;clearHold();open(g,h);
+    },480)};
+  },true);
+  document.addEventListener("pointermove",e=>{if(hold?.id===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)clearHold();},true);
+  for(const ev of ["pointerup","pointercancel","scroll"])document.addEventListener(ev,clearHold,true);
+  document.addEventListener("contextmenu",e=>{if(e.target.closest?.("[data-layout-group]"))e.preventDefault();},true);
+  document.addEventListener("click",e=>{if(Date.now()<suppressUntil&&(suppressNode?.contains(e.target)||e.target===dialog)){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+})();
+</script>
+</body>
 </html>
