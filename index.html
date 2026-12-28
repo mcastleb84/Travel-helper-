@@ -578,6 +578,18 @@ main .card .packed-toggle{grid-template-columns:minmax(0,1fr) 1.65rem;align-item
  .layout-row-label.aligned-layout-label{gap:5px}
 }
 @media print{main>.layout-edit-trigger,.layout-edit-trigger{display:none!important}}
+/* Keep the final shortcut row balanced at every screen width. */
+#dashboard .home-subject>.row:has(>button[onclick="showPage('planners')"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:749px){
+ #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ #dashboard .home-subject>.row:has(>button[onclick="showPage('planners')"]){grid-template-columns:1fr}
+}
+@media(max-width:365px){
+ #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:1fr}
+}
 </style>
 </head>
 
