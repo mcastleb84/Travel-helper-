@@ -265,6 +265,27 @@ button:disabled{opacity:.4;cursor:default}
 .layout-error{color:#b42336;font-size:13px}
 @media print{#layoutDialog,.layout-edit-trigger{display:none!important}}
 </style>
+
+<style>
+/* Full-screen countdown, including iPhone browsers without native Fullscreen API. */
+.countdown-expand{display:block;margin:12px auto 0;min-height:44px;background:#ffffff24;color:inherit;border:1px solid currentColor}
+.timer-card .timer-grid[data-expand-countdown]{cursor:pointer}
+#countdownFullscreen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;box-sizing:border-box}
+#countdownFullscreen:not([open]){display:none}
+#countdownFullscreen::backdrop{background:#10243b}
+#countdownFullscreen .full-shell{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.5vh,24px)}
+#countdownFullscreen .full-close{align-self:flex-end;min-height:44px;background:#ffffff24;color:inherit;border:1px solid currentColor}
+#countdownFullscreen h2{font-size:clamp(24px,5vw,42px);margin:0;text-align:center;overflow-wrap:anywhere}
+#countdownFullscreen .timer-grid{width:min(100%,720px);grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+#countdownFullscreen .timer-unit{min-width:0;padding:clamp(10px,3vh,30px) 4px}
+#countdownFullscreen .timer-unit strong{font-size:clamp(40px,13vw,112px);line-height:1.1;overflow-wrap:anywhere}
+#countdownFullscreen .timer-unit span{font-size:clamp(14px,3.2vw,24px)}
+#countdownFullscreen .full-message,#countdownFullscreen .full-date{font-size:clamp(16px,3.6vw,26px);margin:0;overflow-wrap:anywhere}
+#countdownFullscreen .full-date{font-weight:700}
+body.countdown-fullscreen-open{overflow:hidden}
+@media (orientation:landscape){#countdownFullscreen .timer-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,1000px)}#countdownFullscreen .timer-unit strong{font-size:clamp(32px,9vw,96px)}#countdownFullscreen .full-shell{gap:10px}}
+@media print{#countdownFullscreen{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -1858,6 +1879,82 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
   for(const ev of ["pointerup","pointercancel","scroll"])document.addEventListener(ev,clearHold,true);
   document.addEventListener("contextmenu",e=>{if(e.target.closest?.("[data-layout-group]"))e.preventDefault();},true);
   document.addEventListener("click",e=>{if(Date.now()<suppressUntil&&(suppressNode?.contains(e.target)||e.target===dialog)){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+})();
+</script>
+
+<dialog id="countdownFullscreen" class="timer-card no-print" aria-labelledby="fullCountdownTitle">
+  <div class="full-shell">
+    <button type="button" class="full-close" id="closeCountdownFullscreen" autofocus>✕ Exit full screen</button>
+    <h2 id="fullCountdownTitle">⏳ Vacation Countdown</h2>
+    <div class="timer-grid">
+      <div class="timer-unit"><strong id="fullCountdownDays">—</strong><span>Days</span></div>
+      <div class="timer-unit"><strong id="fullCountdownHours">—</strong><span>Hours</span></div>
+      <div class="timer-unit"><strong id="fullCountdownMinutes">—</strong><span>Minutes</span></div>
+      <div class="timer-unit"><strong id="fullCountdownSeconds">—</strong><span>Seconds</span></div>
+    </div>
+    <p id="fullCountdownMessage" class="full-message"></p>
+    <p id="fullCountdownDate" class="full-date"></p>
+  </div>
+</dialog>
+<script>
+(()=>{
+  const dialog=document.getElementById("countdownFullscreen");
+  const close=document.getElementById("closeCountdownFullscreen");
+  const units=["Days","Hours","Minutes","Seconds"];
+  let source=null,trigger=null;
+  function sync(){
+    if(!source)return;
+    for(const unit of units){
+      document.getElementById("fullCountdown"+unit).textContent=document.getElementById(source.prefix+unit).textContent;
+    }
+    document.getElementById("fullCountdownMessage").textContent=document.getElementById(source.message).textContent;
+    document.getElementById("fullCountdownDate").textContent=document.getElementById("countdownTripDate").textContent;
+  }
+  const observer=new MutationObserver(sync);
+  function open(card,prefix,message,title,button){
+    if(dialog.open)return;
+    source={prefix,message};trigger=button;
+    // Retain the active ticker's colors, gradient, photo, font and tile style.
+    const style=getComputedStyle(card);
+    for(const property of ["background-color","background-image","background-size","background-position","background-repeat","color","font-family"]){
+      dialog.style.setProperty(property,style.getPropertyValue(property));
+    }
+    const originalUnits=card.querySelectorAll(".timer-unit"),expandedUnits=dialog.querySelectorAll(".timer-unit");
+    expandedUnits.forEach((tile,i)=>{
+      const original=originalUnits[i],tileStyle=getComputedStyle(original);
+      for(const property of ["background-color","background-image","border","border-radius","color"]){
+        tile.style.setProperty(property,tileStyle.getPropertyValue(property));
+      }
+      tile.querySelector("strong").style.fontFamily=getComputedStyle(original.querySelector("strong")).fontFamily;
+    });
+    document.getElementById("fullCountdownTitle").textContent=title;
+    sync();
+    for(const id of [...units.map(unit=>prefix+unit),message,"countdownTripDate"]){
+      observer.observe(document.getElementById(id),{childList:true,characterData:true,subtree:true});
+    }
+    dialog.showModal();
+    document.body.classList.add("countdown-fullscreen-open");
+  }
+  close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",()=>{
+    observer.disconnect();source=null;
+    document.body.classList.remove("countdown-fullscreen-open");
+    if(trigger?.isConnected)trigger.focus({preventScroll:true});
+    trigger=null;
+  });
+  for(const [prefix,message,title] of [["home","countdownMessage","⏳ Vacation Countdown"],["track","trackerMessage","⏱️ Time Tracker"]]){
+    const grid=document.getElementById(prefix+"Days").closest(".timer-grid");
+    const card=grid.closest(".timer-card");
+    const button=document.createElement("button");
+    button.type="button";button.className="countdown-expand no-print";
+    button.textContent="⛶ Full screen";button.setAttribute("aria-haspopup","dialog");
+    button.setAttribute("aria-controls","countdownFullscreen");
+    document.getElementById(prefix==="home"?"countdownTripDate":message).after(button);
+    const expand=()=>open(card,prefix,message,title,button);
+    button.addEventListener("click",expand);
+    grid.dataset.expandCountdown="true";
+    grid.addEventListener("click",expand);
+  }
 })();
 </script>
 </body>
