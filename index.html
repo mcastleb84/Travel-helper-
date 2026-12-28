@@ -244,7 +244,59 @@ button:disabled{opacity:.4;cursor:default}
 .ticker-settings{margin:12px 0;text-align:left;background:#fff;color:#183047;border-radius:10px;padding:10px}.ticker-settings summary{cursor:pointer;font-weight:700}.ticker-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ticker-options label{min-width:0}.ticker-options input[type=color]{height:40px;padding:3px}.ticker-options input[type=range]{padding:0}.ticker-status{font-size:12px;margin:6px 0 0}.timer-card[data-custom-ticker]{background:linear-gradient(135deg,var(--ticker-bg),var(--ticker-accent));color:var(--ticker-fg)}.timer-card[data-custom-ticker] .timer-unit strong{font-family:var(--ticker-font);font-size:min(var(--ticker-size),8vw);overflow-wrap:anywhere;line-height:1.2}.timer-card[data-ticker-style=solid],.timer-card[data-ticker-style=outline],.timer-card[data-ticker-style=minimal],.timer-card[data-ticker-style=digital]{background:var(--ticker-bg)}.timer-card[data-ticker-style=outline] .timer-unit{background:transparent;border:2px solid var(--ticker-accent)}.timer-card[data-ticker-style=digital] .timer-unit{background:#0005;border:1px solid var(--ticker-accent)}.timer-card[data-ticker-style=digital] .timer-unit strong{font-family:ui-monospace,monospace;letter-spacing:1px}.timer-card[data-ticker-style=minimal] .timer-unit{background:transparent;border-radius:0;border-bottom:2px solid var(--ticker-accent)}
  
 #appearancePanel{position:fixed;inset:0;z-index:3000;background:#0009;padding:16px;overflow:auto}#appearancePanel[hidden]{display:none}#appearancePanel .appearance-box{max-width:520px;margin:20px auto;background:white;color:#183047;padding:18px;border-radius:15px}#appearancePanel label{color:#183047}#appearancePanel input,#appearancePanel select{background:white;color:#183047}#appearancePanel input[type=color]{height:44px;padding:4px}.appearance-photo{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin:0 0 12px}.appearance-photo[hidden]{display:none}.custom-surface{background:var(--surface-bg)!important;color:var(--surface-fg)!important}.custom-surface :is(h2,h3,summary,label,.small,.muted){color:inherit}.custom-surface button:not(.danger):not(.secondary){background:var(--surface-accent);color:var(--surface-button-text)}.custom-surface .stat,.custom-surface .notice,.custom-surface .category-title,.custom-surface .packing-chart th{background:var(--surface-bg);color:inherit;border:1px solid currentColor}.custom-surface input,.custom-surface select,.custom-surface textarea{color:#183047;background:white}.custom-surface .ticker-settings{color:#183047}.custom-surface .ticker-settings label{color:#183047}@media print{#appearancePanel,.appearance-photo{display:none!important}}
-.home-trip-choice{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:12px}.home-trip-choice strong,.home-trip-choice span{display:block}.home-trip-choice strong{font-size:18px;margin-bottom:5px}.home-trip-choice span{font-size:13px;margin-top:4px}.vacation-swipe{position:relative;overflow:hidden;border-radius:12px;margin:10px 0;padding-right:38px}.vacation-swipe-front{position:relative;z-index:1;background:inherit;transition:transform .2s;touch-action:pan-y}.vacation-swipe-front .home-trip-choice{margin:0}.vacation-swipe-delete{position:absolute;right:38px;top:0;bottom:0;width:86px;margin:0;visibility:hidden}.vacation-swipe.revealed .vacation-swipe-delete{visibility:visible}.vacation-swipe.revealed .vacation-swipe-front{transform:translateX(-90px)}.vacation-swipe-toggle{position:absolute;right:0;top:0;width:34px;padding:8px 0;z-index:2}.front-booking-numbers{display:grid;gap:8px;margin-top:10px}.front-booking-numbers>div{border:1px solid currentColor;border-radius:10px;padding:10px;overflow-wrap:anywhere}.front-booking-numbers span,.front-booking-numbers strong{display:block}.front-booking-numbers span{font-size:12px}.front-booking-numbers strong{font-size:20px;letter-spacing:.5px}.home-trip-choice .home-booking-number{font-weight:700;overflow-wrap:anywhere}</style>
+.home-trip-choice{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:12px}.home-trip-choice strong,.home-trip-choice span{display:block}.home-trip-choice strong{font-size:18px;margin-bottom:5px}.home-trip-choice span{font-size:13px;margin-top:4px}.vacation-swipe{position:relative;overflow:hidden;border-radius:12px;margin:10px 0;padding-right:38px}.vacation-swipe-front{position:relative;z-index:1;background:inherit;transition:transform .2s;touch-action:pan-y}.vacation-swipe-front .home-trip-choice{margin:0}.vacation-swipe-delete{position:absolute;right:38px;top:0;bottom:0;width:86px;margin:0;visibility:hidden}.vacation-swipe.revealed .vacation-swipe-delete{visibility:visible}.vacation-swipe.revealed .vacation-swipe-front{transform:translateX(-90px)}.vacation-swipe-toggle{position:absolute;right:0;top:0;width:34px;padding:8px 0;z-index:2}.front-booking-numbers{display:grid;gap:8px;margin-top:10px}.front-booking-numbers>div{border:1px solid currentColor;border-radius:10px;padding:10px;overflow-wrap:anywhere}.front-booking-numbers span,.front-booking-numbers strong{display:block}.front-booking-numbers span{font-size:12px}.front-booking-numbers strong{font-size:20px;letter-spacing:.5px}.home-trip-choice .home-booking-number{font-weight:700;overflow-wrap:anywhere}
+/* Consistent icon and label columns across the planner. */
+.aligned-icon{display:block;width:100%;line-height:1.35;text-align:center;align-self:start;flex:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:normal}
+.aligned-label{display:block;min-width:0;line-height:1.35;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.aligned-action,.aligned-heading,.aligned-summary,.aligned-layout-label{display:grid;grid-template-columns:1.55rem minmax(0,1fr);column-gap:.6rem;align-items:start;text-align:left;min-width:0;max-width:100%}
+button.aligned-action{display:inline-grid;vertical-align:middle;min-height:44px;align-items:center}
+.aligned-heading{align-items:start;line-height:1.3}
+.aligned-action .aligned-icon{align-self:center}
+.sidebar button.aligned-action,.share-box button.aligned-action,.booking-link.aligned-action{display:grid;width:100%;grid-template-columns:1.7rem minmax(0,1fr);gap:.7rem;text-align:left;align-items:center;min-height:48px}
+.sidebar h2.aligned-heading,.share-box h2.aligned-heading{grid-template-columns:1.7rem minmax(0,1fr);column-gap:.7rem;padding-inline:15px}
+.sidebar .close-button.aligned-action{text-align:left}
+.home-subject>summary.aligned-summary{display:grid;grid-template-columns:1.55rem minmax(0,1fr) auto;column-gap:.6rem;align-items:start;justify-content:stretch;line-height:1.35}
+.home-subject>summary.aligned-summary:after{justify-self:end;align-self:center;text-align:center;min-width:64px}
+.ticker-settings>summary.aligned-summary{display:grid;grid-template-columns:1.55rem minmax(0,1fr);gap:.6rem;list-style:none}
+.ticker-settings>summary.aligned-summary::-webkit-details-marker{display:none}
+.ticker-settings>summary.aligned-summary .aligned-label:after{content:"  +";font-size:.9em}
+.ticker-settings[open]>summary.aligned-summary .aligned-label:after{content:"  −"}
+.timer-card h2.aligned-heading{display:flex;justify-content:center;align-items:start;gap:.6rem}
+.timer-card h2.aligned-heading .aligned-icon{width:1.55rem}
+.timer-card h2.aligned-heading .aligned-label{text-align:center}
+.row{align-items:stretch}
+.row>button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.row>button.aligned-action{display:grid;width:100%;grid-template-columns:1.55rem minmax(0,1fr)}
+nav.row[aria-label="Page navigation"]{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+nav.row[aria-label="Page navigation"] button{display:block;text-align:center;padding:10px 6px;line-height:1.35}
+nav.row[aria-label="Page navigation"] button .aligned-icon,nav.row[aria-label="Page navigation"] button .aligned-label{display:inline;text-align:center}
+.aligned-card-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.aligned-card-heading h2{margin:0}
+.aligned-card-heading button{width:auto}
+.home-action-card>button.aligned-action{display:grid;width:100%;margin-top:8px}
+.packing-grid{align-items:stretch;grid-auto-rows:1fr}
+.packing-grid>div{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.packing-choice{display:grid;grid-template-columns:21px minmax(0,1fr);column-gap:8px;align-content:start;align-items:start;line-height:1.35;min-width:0;width:100%;height:100%;text-align:left}
+.packing-choice input{align-self:start;margin:0;flex:none}
+.packing-choice span{display:block;min-width:0;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+.packed-toggle{display:grid;grid-template-columns:minmax(0,1fr) 1.65rem;align-content:start;align-items:start;gap:7px;padding:10px 8px}
+.packed-toggle .packed-mark,.packed-toggle:not(.is-packed) .packed-mark,.packed-toggle.is-packed .packed-mark{display:grid;place-items:center;min-width:0;width:1.65rem;height:1.65rem;padding:0;line-height:1;font-size:17px;border:1px solid currentColor;border-radius:6px;justify-self:end;text-align:center}
+.packed-toggle.is-packed .packed-mark{background:#f0faf3;color:#16803c}
+.packing-remove{align-self:start}
+.list-item{display:grid;grid-template-columns:21px minmax(0,1fr) 44px;align-items:start;gap:10px;text-align:left}
+.list-item>input{margin:4px 0 0}
+.list-item>button{width:44px;min-height:44px;padding:8px}
+.list-item>span{min-width:0;line-height:1.35}
+.entry{line-height:1.45;text-align:left}
+.entry>div{margin:3px 0}
+.entry>button{min-height:44px}
+.home-trip-choice{overflow-wrap:anywhere;line-height:1.35}
+.stat strong,.front-booking-numbers strong,.home-booking-number{font-variant-numeric:tabular-nums}
+.packing-chart td,.packing-chart th{vertical-align:top}
+.layout-row-label.aligned-layout-label{display:grid;grid-template-columns:1.55rem minmax(0,1fr);gap:.5rem;align-items:start}
+@media(max-width:380px){.aligned-card-heading{grid-template-columns:minmax(0,1fr)}.aligned-card-heading button{width:100%}.home-subject>summary.aligned-summary{grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.45rem;font-size:16px}.home-subject>summary.aligned-summary:after{min-width:55px;font-size:11px;padding:4px}.packing-grid{gap:6px}.packing-choice{padding:9px 5px;column-gap:5px}}
+
+</style>
 <style>
 /* Personal layout editor */
 .layout-hold{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -316,28 +368,28 @@ body.countdown-fullscreen-open{overflow:hidden}
 <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
 
 <aside id="sidebar" class="sidebar">
-  <h2>✈️ Trip Tools</h2>
-  <button onclick="showPage('home')">🏠 Home / My Trips</button><button onclick="showPage('dashboard')">🧳 Selected Trip Details</button><button onclick="showPage('planners')">🗂️ My Vacation Planners</button><button onclick="showPage('history')">🌍 Vacation History</button><button onclick="showPage('profile')">👤 My Profile</button><button onclick="location.href='wallet.html'">💳 Digital Travel Wallet</button>
-  <button onclick="showPage('checklist')">🧳 Travel Checklist</button>
-  <button onclick="showPage('budget')">💰 Budget Tracker</button>
-  <button onclick="showPage('itinerary')">📅 Travel Itinerary</button>
-  <button onclick="showPage('excursions')">🏝️ Excursions</button>
-  <button onclick="showPage('reminders')">🔔 Reminders</button>
-   <button onclick="showPage('documents')">🔐 Travel Documents & Emergency Info</button>
-  <button onclick="showPage('tracker')">⏱️ Time Tracker</button>
-  <button onclick="showPage('booking')">🌴 Book Your Vacation</button>
-  <button onclick="openShare()">📤 Share & Export</button>
-  <button class="close-button" onclick="closeSidebar()">✕ Close Menu</button>
-<button onclick="showPage('currency')">💱 Currency Converter</button>
+  <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">✈️</span><span class="aligned-label"> Trip Tools</span></h2>
+  <button onclick="showPage('home')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🏠</span><span class="aligned-label"> Home / My Trips</span></button><button onclick="showPage('dashboard')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Selected Trip Details</span></button><button onclick="showPage('planners')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🗂️</span><span class="aligned-label"> My Vacation Planners</span></button><button onclick="showPage('history')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></button><button onclick="showPage('profile')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></button><button onclick="location.href='wallet.html'" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Digital Travel Wallet</span></button>
+  <button onclick="showPage('checklist')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Travel Checklist</span></button>
+  <button onclick="showPage('budget')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💰</span><span class="aligned-label"> Budget Tracker</span></button>
+  <button onclick="showPage('itinerary')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📅</span><span class="aligned-label"> Travel Itinerary</span></button>
+  <button onclick="showPage('excursions')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🏝️</span><span class="aligned-label"> Excursions</span></button>
+  <button onclick="showPage('reminders')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔔</span><span class="aligned-label"> Reminders</span></button>
+   <button onclick="showPage('documents')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Travel Documents & Emergency Info</span></button>
+  <button onclick="showPage('tracker')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">⏱️</span><span class="aligned-label"> Time Tracker</span></button>
+  <button onclick="showPage('booking')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌴</span><span class="aligned-label"> Book Your Vacation</span></button>
+  <button onclick="openShare()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📤</span><span class="aligned-label"> Share & Export</span></button>
+  <button class="close-button aligned-action" onclick="closeSidebar()"><span class="aligned-icon" aria-hidden="true">✕</span><span class="aligned-label"> Close Menu</span></button>
+<button onclick="showPage('currency')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💱</span><span class="aligned-label"> Currency Converter</span></button>
 </aside>
 
 <main>
-<nav class="row no-print" aria-label="Page navigation"><button id="navBack" class="secondary" onclick="travelNavigate(-1)">← Back</button><button id="navForward" class="secondary" onclick="travelNavigate(1)">Forward →</button><button class="secondary" type="button" onclick="travelReset()">↻ Reset navigation</button></nav>
+<nav class="row no-print" aria-label="Page navigation"><button id="navBack" class="secondary aligned-action" onclick="travelNavigate(-1)"><span class="aligned-icon" aria-hidden="true">←</span><span class="aligned-label"> Back</span></button><button id="navForward" class="secondary" onclick="travelNavigate(1)">Forward →</button><button class="secondary aligned-action" type="button" onclick="travelReset()"><span class="aligned-icon" aria-hidden="true">↻</span><span class="aligned-label"> Reset navigation</span></button></nav>
 
-<section id="home" class="page active"><div class="card"><h2>✈️ Travel Helper</h2><p>Where are you going next?</p><button type="button" onclick="newTrip()">+ New Trip</button><button type="button" class="secondary" onclick="location.href='wallet.html'">💳 Digital Travel Wallet</button></div><div class="card"><div class="row"><h2>🧳 My Upcoming &amp; Current Trips</h2><button type="button" class="danger" onclick="deleteAllVacations(false)">Delete All</button></div><p class="small">Swipe left on a trip to reveal Delete.</p><div id="homeTripList"></div></div><div class="card"><button type="button" onclick="showPage('history')">🌍 Vacation History</button><button type="button" class="secondary" onclick="showPage('profile')">👤 My Profile</button></div></section><section id="dashboard" class="page"><div class="card no-print"><button type="button" class="secondary" onclick="showPage('home')">← All Trips</button><h2 id="selectedTripHeading">Selected Trip</h2><div id="frontBookingNumbers" class="front-booking-numbers"></div></div><div class="card no-print" id="smartScan"><h2>📷 Smart Ticket Scanner · v8</h2><p class="small">Scan a ticket or upload a screenshot or PDF. Booking and ticket numbers are automatically applied to the selected trip when recognized. Review the extracted details and correct any errors. Recognition runs in your browser; libraries download from external CDNs. Saved details are not encrypted.</p><label for="scanCamera">Take a photo</label><input id="scanCamera" type="file" accept="image/*" capture="environment" onchange="scanTravelTicket(this)"><label for="scanFile">Upload ticket or PDF</label><input id="scanFile" type="file" accept="image/*,application/pdf" onchange="scanTravelTicket(this)"><p id="scanStatus" role="status"></p><details id="scanReview"><summary>Review / enter ticket details</summary><label for="scanTitle">Reservation name</label><input id="scanTitle" type="text" ><label for="scanProvider">Provider</label><input id="scanProvider" type="text" ><label for="scanRef">Confirmation number</label><input id="scanRef" type="text" ><label for="scanTicket">Ticket number</label><input id="scanTicket" type="text" ><label for="scanSeat">Seat</label><input id="scanSeat" type="text" ><label for="scanFlight">Flight / train number</label><input id="scanFlight" type="text" ><label for="scanDate">Date</label><input id="scanDate" type="date" ><label for="scanTime">Time</label><input id="scanTime" type="time" ><label for="scanLocation">Location</label><input id="scanLocation" type="text" ><label for="scanCost">Cost in USD (optional)</label><input id="scanCost" type="number" min="0" step=".01"><label><input type="checkbox" id="scanDeparture"> Use this date/time for vacation countdown</label><label><input type="checkbox" id="scanReminder"> Add reminder at ticket date/time</label><label><input type="checkbox" id="scanBudget"> Add cost to budget (USD)</label><button id="scanSave" onclick="saveScannedTicket()">Confirm &amp; Add to Trip</button></details></div>
+<section id="home" class="page active"><div class="card home-action-card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">✈️</span><span class="aligned-label"> Travel Helper</span></h2><p>Where are you going next?</p><button type="button" onclick="newTrip()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> New Trip</span></button><button type="button" class="secondary aligned-action" onclick="location.href='wallet.html'"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Digital Travel Wallet</span></button></div><div class="card"><div class="row aligned-card-heading"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> My Upcoming &amp; Current Trips</span></h2><button type="button" class="danger aligned-action" onclick="deleteAllVacations(false)"><span class="aligned-icon" aria-hidden="true">🗑️</span><span class="aligned-label"> Delete All</span></button></div><p class="small">Swipe left on a trip to reveal Delete.</p><div id="homeTripList"></div></div><div class="card home-action-card"><button type="button" onclick="showPage('history')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></button><button type="button" class="secondary aligned-action" onclick="showPage('profile')"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></button></div></section><section id="dashboard" class="page"><div class="card no-print"><button type="button" class="secondary aligned-action" onclick="showPage('home')"><span class="aligned-icon" aria-hidden="true">←</span><span class="aligned-label"> All Trips</span></button><h2 id="selectedTripHeading">Selected Trip</h2><div id="frontBookingNumbers" class="front-booking-numbers"></div></div><div class="card no-print" id="smartScan"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📷</span><span class="aligned-label"> Smart Ticket Scanner · v8</span></h2><p class="small">Scan a ticket or upload a screenshot or PDF. Booking and ticket numbers are automatically applied to the selected trip when recognized. Review the extracted details and correct any errors. Recognition runs in your browser; libraries download from external CDNs. Saved details are not encrypted.</p><label for="scanCamera">Take a photo</label><input id="scanCamera" type="file" accept="image/*" capture="environment" onchange="scanTravelTicket(this)"><label for="scanFile">Upload ticket or PDF</label><input id="scanFile" type="file" accept="image/*,application/pdf" onchange="scanTravelTicket(this)"><p id="scanStatus" role="status"></p><details id="scanReview"><summary>Review / enter ticket details</summary><label for="scanTitle">Reservation name</label><input id="scanTitle" type="text" ><label for="scanProvider">Provider</label><input id="scanProvider" type="text" ><label for="scanRef">Confirmation number</label><input id="scanRef" type="text" ><label for="scanTicket">Ticket number</label><input id="scanTicket" type="text" ><label for="scanSeat">Seat</label><input id="scanSeat" type="text" ><label for="scanFlight">Flight / train number</label><input id="scanFlight" type="text" ><label for="scanDate">Date</label><input id="scanDate" type="date" ><label for="scanTime">Time</label><input id="scanTime" type="time" ><label for="scanLocation">Location</label><input id="scanLocation" type="text" ><label for="scanCost">Cost in USD (optional)</label><input id="scanCost" type="number" min="0" step=".01"><label><input type="checkbox" id="scanDeparture"> Use this date/time for vacation countdown</label><label><input type="checkbox" id="scanReminder"> Add reminder at ticket date/time</label><label><input type="checkbox" id="scanBudget"> Add cost to budget (USD)</label><button id="scanSave" onclick="saveScannedTicket()">Confirm &amp; Add to Trip</button></details></div>
   <div class="card timer-card">
-    <details class="home-subject" open><summary>⏳ Vacation Countdown</summary>
-    <details class="ticker-settings no-print"><summary>🎨 Customize ticker</summary><div class="ticker-options"><label>Background color<input type="color" data-ticker="bg" value="#10243b"></label><label>Accent color<input type="color" data-ticker="accent" value="#087caa"></label><label>Text color<input type="color" data-ticker="fg" value="#ffffff"></label><label>Style<select data-ticker="style"><option value="classic">Classic gradient</option><option value="solid">Solid</option><option value="outline">Outlined</option><option value="digital">Digital</option><option value="minimal">Minimal</option></select></label><label>Font<select data-ticker="font"><option value="system">Default</option><option value="mono">Monospace</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></label><label>Number size <output data-ticker-size></output><input type="range" data-ticker="size" min="16" max="56" step="1" value="31"></label></div><button type="button" class="secondary" data-ticker-reset>Reset appearance</button><p class="ticker-status" role="status"></p></details><div class="timer-grid">
+    <details class="home-subject" open><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">⏳</span><span class="aligned-label"> Vacation Countdown</span></summary>
+    <details class="ticker-settings no-print"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🎨</span><span class="aligned-label"> Customize ticker</span></summary><div class="ticker-options"><label>Background color<input type="color" data-ticker="bg" value="#10243b"></label><label>Accent color<input type="color" data-ticker="accent" value="#087caa"></label><label>Text color<input type="color" data-ticker="fg" value="#ffffff"></label><label>Style<select data-ticker="style"><option value="classic">Classic gradient</option><option value="solid">Solid</option><option value="outline">Outlined</option><option value="digital">Digital</option><option value="minimal">Minimal</option></select></label><label>Font<select data-ticker="font"><option value="system">Default</option><option value="mono">Monospace</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></label><label>Number size <output data-ticker-size></output><input type="range" data-ticker="size" min="16" max="56" step="1" value="31"></label></div><button type="button" class="secondary" data-ticker-reset>Reset appearance</button><p class="ticker-status" role="status"></p></details><div class="timer-grid">
       <div class="timer-unit"><strong id="homeDays">—</strong><span>Days</span></div>
       <div class="timer-unit"><strong id="homeHours">—</strong><span>Hours</span></div>
       <div class="timer-unit"><strong id="homeMinutes">—</strong><span>Minutes</span></div>
@@ -348,18 +400,18 @@ body.countdown-fullscreen-open{overflow:hidden}
   </details></div>
 
   <div class="card">
-    <details class="home-subject" open><summary>🌎 My Trips</summary><p id="profileGreeting"></p><div class="row"><button onclick="showPage('planners')">All Planners</button><button onclick="showPage('history')">Vacation History</button><button onclick="showPage('profile')">My Profile</button></div>
+    <details class="home-subject" open><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🌎</span><span class="aligned-label"> My Trips</span></summary><p id="profileGreeting"></p><div class="row"><button onclick="showPage('planners')">All Planners</button><button onclick="showPage('history')">Vacation History</button><button onclick="showPage('profile')">My Profile</button></div>
     <label for="tripSelect">Select Trip</label>
     <select id="tripSelect" onchange="selectTrip()"></select>
     <div class="row">
-      <button onclick="newTrip()">+ New Trip</button>
+      <button onclick="newTrip()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> New Trip</span></button>
       <button class="secondary" onclick="renameTrip()">Rename</button>
       <button class="danger" onclick="deleteTrip()">Delete</button><button type="button" class="secondary" onclick="resetCurrentPlanner()">Reset planner</button>
     </div>
   </details></div>
 
   <div class="card">
-    <details class="home-subject" open><summary>📅 Trip Details</summary><div id="tripScanUpdates" class="notice" aria-live="polite"></div>
+    <details class="home-subject" open><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">📅</span><span class="aligned-label"> Trip Details</span></summary><div id="tripScanUpdates" class="notice" aria-live="polite"></div>
     <label for="tripType">Type of Trip</label>
     <select id="tripType">
       <option value="">Select Trip Type</option>
@@ -384,25 +436,25 @@ body.countdown-fullscreen-open{overflow:hidden}
   </details></div>
 
   <div class="card">
-    <details class="home-subject" open><summary>🧭 Quick Access</summary>
+    <details class="home-subject" open><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🧭</span><span class="aligned-label"> Quick Access</span></summary>
     <div class="row">
-      <button onclick="showPage('checklist')">Checklist</button>
-      <button onclick="showPage('budget')">Budget</button>
-<button onclick="showPage('currency')">Currency Converter</button>
-      <button onclick="showPage('itinerary')">Itinerary</button>
-      <button onclick="showPage('tracker')">Time Tracker</button>
+      <button onclick="showPage('checklist')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Checklist</span></button>
+      <button onclick="showPage('budget')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💰</span><span class="aligned-label"> Budget</span></button>
+<button onclick="showPage('currency')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💱</span><span class="aligned-label"> Currency Converter</span></button>
+      <button onclick="showPage('itinerary')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📅</span><span class="aligned-label"> Itinerary</span></button>
+      <button onclick="showPage('tracker')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">⏱️</span><span class="aligned-label"> Time Tracker</span></button>
     </div>
   </details></div>
 
-    <div class="card"><details class="home-subject"><summary>🔐 Passport Information</summary><p id="savedPassportStatus" class="small" role="status"></p><p class="small">Optional: securely store passport details or a photo. No vault is required to use Travel Helper.</p><button onclick="showPage('documents')">Passport Vault Options</button></details></div>
-  <div class="card"><details class="home-subject"><summary>🎟️ Tickets & Reservations</summary><p><button type="button" onclick="location.href='wallet.html'">Open Digital Travel Wallet</button></p><div id="savedTicketCards" class="no-print"></div><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
-  <div class="card"><details class="home-subject"><summary>🏨 Hotel / Cruise Accommodation</summary><label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber"><label for="suiteNumber">Suite Number</label><input id="suiteNumber"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel"><button onclick="saveHomeTravelInfo()">Save Accommodation</button></details></div>
+    <div class="card"><details class="home-subject"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Passport Information</span></summary><p id="savedPassportStatus" class="small" role="status"></p><p class="small">Optional: securely store passport details or a photo. No vault is required to use Travel Helper.</p><button onclick="showPage('documents')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Passport Vault Options</span></button></details></div>
+  <div class="card"><details class="home-subject"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🎟️</span><span class="aligned-label"> Tickets & Reservations</span></summary><p><button type="button" onclick="location.href='wallet.html'" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Open Digital Travel Wallet</span></button></p><div id="savedTicketCards" class="no-print"></div><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
+  <div class="card"><details class="home-subject"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🏨</span><span class="aligned-label"> Hotel / Cruise Accommodation</span></summary><label for="hotelName">Hotel / Cruise Ship Name</label><input id="hotelName"><label for="roomNumber">Room / Cabin Number</label><input id="roomNumber"><label for="suiteNumber">Suite Number</label><input id="suiteNumber"><label for="hotelPhone">Hotel Phone Number</label><input id="hotelPhone" type="tel"><button onclick="saveHomeTravelInfo()">Save Accommodation</button></details></div>
 </section>
 
 <section id="checklist" class="page">
-<details class="home-subject overview-subject" id="checklistOverview"><summary>🧳 Packing Checklist</summary>
+<details class="home-subject overview-subject" id="checklistOverview"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Packing Checklist</span></summary>
   <div class="card">
-    <h2>🧳 Travel Checklist</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Travel Checklist</span></h2>
     <p class="muted">Select your packing items, then submit your checklist. You can edit or delete it afterward.</p>
     <div id="packingEditor">
     <div id="checklistItems"></div>
@@ -413,7 +465,7 @@ body.countdown-fullscreen-open{overflow:hidden}
       <select id="checkCategory"><option>Other</option><option>Clothing</option><option>Toiletries</option><option>Documents</option><option>Electronics</option><option>Medications</option><option>Travel Essentials</option></select>
       <label for="checkName">Other items (one per line)</label>
       <textarea id="checkName" placeholder="Enter one item per line"></textarea>
-      <button onclick="addChecklist()">+ Add Items</button>
+      <button onclick="addChecklist()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Items</span></button>
     </div>
     <button style="width:100%;margin-top:16px" onclick="submitPackingChecklist()">Submit Checklist</button>
     </div>
@@ -424,9 +476,9 @@ body.countdown-fullscreen-open{overflow:hidden}
 </details></section>
 
 <section id="budget" class="page">
-<details class="home-subject overview-subject" id="budgetOverview"><summary>💰 Budget & Expenses</summary>
+<details class="home-subject overview-subject" id="budgetOverview"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">💰</span><span class="aligned-label"> Budget & Expenses</span></summary>
   <div class="card">
-    <h2>💰 Travel Budget Tracker</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">💰</span><span class="aligned-label"> Travel Budget Tracker</span></h2>
     <p class="muted">Set a total budget and a warning threshold.</p>
     <label>Total Trip Budget ($)</label>
     <input id="budgetTotal" type="number" min="0" step=".01" placeholder="2000">
@@ -453,7 +505,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     </select>
     <label>Amount ($)</label>
     <input id="expenseAmount" type="number" min="0" step=".01" placeholder="125.00">
-    <button onclick="addExpense()">+ Add Expense</button>
+    <button onclick="addExpense()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Expense</span></button>
     <h3>Expense History</h3>
     <div id="expenseList"></div>
   </div>
@@ -462,7 +514,7 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 <section id="itinerary" class="page">
   <div class="card">
-    <h2>📅 Travel Itinerary</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📅</span><span class="aligned-label"> Travel Itinerary</span></h2>
     <p class="muted">Build your daily travel schedule.</p>
     <label>Date</label>
     <input id="itineraryDate" type="date">
@@ -474,7 +526,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     <input id="itineraryLocation" placeholder="Airport, hotel, restaurant...">
     <label>Notes</label>
     <textarea id="itineraryNotes" placeholder="Confirmation numbers, directions, details..."></textarea>
-    <button onclick="addItinerary()">+ Add Itinerary Item</button>
+    <button onclick="addItinerary()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Itinerary Item</span></button>
     <h3>My Itinerary</h3>
     <div id="itineraryList"></div>
   </div>
@@ -482,7 +534,7 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 <section id="excursions" class="page">
   <div class="card">
-    <h2>🏝️ Excursion Planner</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🏝️</span><span class="aligned-label"> Excursion Planner</span></h2>
     <label>Excursion Name</label>
     <input id="excursionName" placeholder="Snorkeling, city tour...">
     <label>Date</label>
@@ -497,7 +549,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     <input id="excursionLink" type="url" placeholder="https://...">
     <label>Notes</label>
     <textarea id="excursionNotes" placeholder="Meeting point, what to bring..."></textarea>
-    <button onclick="addExcursion()">+ Add Excursion</button>
+    <button onclick="addExcursion()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Excursion</span></button>
     <h3>My Excursions</h3>
     <div id="excursionList"></div>
   </div>
@@ -505,14 +557,14 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 <section id="reminders" class="page">
   <div class="card">
-    <h2>🔔 Travel Reminders</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🔔</span><span class="aligned-label"> Travel Reminders</span></h2>
     <label>Reminder</label>
     <input id="reminderName" placeholder="Check in for flight, renew passport...">
     <label>Date</label>
     <input id="reminderDate" type="date">
     <label>Time</label>
     <input id="reminderTime" type="time">
-    <button onclick="addReminder()">+ Add Reminder</button>
+    <button onclick="addReminder()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Reminder</span></button>
     <p class="small">Reminders are saved here. Sound alerts work while this website is open; background phone notifications are not included.</p>
     <h3>My Reminders</h3>
     <div id="reminderList"></div>
@@ -520,11 +572,11 @@ body.countdown-fullscreen-open{overflow:hidden}
 </section>
 
 <section id="tracker" class="page">
-<details class="home-subject overview-subject" id="trackerOverview"><summary>⏱️ Time Tracker</summary>
+<details class="home-subject overview-subject" id="trackerOverview"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">⏱️</span><span class="aligned-label"> Time Tracker</span></summary>
   <div class="card timer-card">
-    <h2>⏱️ Time Tracker</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">⏱️</span><span class="aligned-label"> Time Tracker</span></h2>
     <p>Time Until Your Vacation</p>
-    <details class="ticker-settings no-print"><summary>🎨 Customize ticker</summary><div class="ticker-options"><label>Background color<input type="color" data-ticker="bg" value="#10243b"></label><label>Accent color<input type="color" data-ticker="accent" value="#087caa"></label><label>Text color<input type="color" data-ticker="fg" value="#ffffff"></label><label>Style<select data-ticker="style"><option value="classic">Classic gradient</option><option value="solid">Solid</option><option value="outline">Outlined</option><option value="digital">Digital</option><option value="minimal">Minimal</option></select></label><label>Font<select data-ticker="font"><option value="system">Default</option><option value="mono">Monospace</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></label><label>Number size <output data-ticker-size></output><input type="range" data-ticker="size" min="16" max="56" step="1" value="31"></label></div><button type="button" class="secondary" data-ticker-reset>Reset appearance</button><p class="ticker-status" role="status"></p></details><div class="timer-grid">
+    <details class="ticker-settings no-print"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🎨</span><span class="aligned-label"> Customize ticker</span></summary><div class="ticker-options"><label>Background color<input type="color" data-ticker="bg" value="#10243b"></label><label>Accent color<input type="color" data-ticker="accent" value="#087caa"></label><label>Text color<input type="color" data-ticker="fg" value="#ffffff"></label><label>Style<select data-ticker="style"><option value="classic">Classic gradient</option><option value="solid">Solid</option><option value="outline">Outlined</option><option value="digital">Digital</option><option value="minimal">Minimal</option></select></label><label>Font<select data-ticker="font"><option value="system">Default</option><option value="mono">Monospace</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></label><label>Number size <output data-ticker-size></output><input type="range" data-ticker="size" min="16" max="56" step="1" value="31"></label></div><button type="button" class="secondary" data-ticker-reset>Reset appearance</button><p class="ticker-status" role="status"></p></details><div class="timer-grid">
       <div class="timer-unit"><strong id="trackDays">—</strong><span>Days</span></div>
       <div class="timer-unit"><strong id="trackHours">—</strong><span>Hours</span></div>
       <div class="timer-unit"><strong id="trackMinutes">—</strong><span>Minutes</span></div>
@@ -533,7 +585,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     <p id="trackerMessage">Choose a departure date on your dashboard.</p>
   </div>
   <div class="card">
-    <h2>📍 Trip Timeline</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📍</span><span class="aligned-label"> Trip Timeline</span></h2>
     <div id="tripTimeline"></div>
     <button onclick="showPage('dashboard')">Edit Trip Dates</button>
   </div>
@@ -542,19 +594,19 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 <section id="booking" class="page">
   <div class="card">
-    <h2>🌴 Book Your Vacation</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🌴</span><span class="aligned-label"> Book Your Vacation</span></h2>
     <p>Compare travel options using these booking providers.</p>
-    <a class="booking-link" href="https://www.booking.com/" target="_blank" rel="noopener noreferrer">🏨 Booking.com</a>
-    <a class="booking-link" href="https://www.expedia.com/" target="_blank" rel="noopener noreferrer">✈️ Expedia</a>
-    <a class="booking-link" href="https://www.priceline.com/" target="_blank" rel="noopener noreferrer">🌎 Priceline</a>
-    <a class="booking-link" href="https://www.kayak.com/" target="_blank" rel="noopener noreferrer">🔎 KAYAK</a>
-    <a class="booking-link" href="https://www.carnival.com/" target="_blank" rel="noopener noreferrer">🚢 Carnival Cruise Line</a>
-    <a class="booking-link" href="https://www.royalcaribbean.com/" target="_blank" rel="noopener noreferrer">🚢 Royal Caribbean</a>
+    <a class="booking-link aligned-action" href="https://www.booking.com/" target="_blank" rel="noopener noreferrer"><span class="aligned-icon" aria-hidden="true">🏨</span><span class="aligned-label"> Booking.com</span></a>
+    <a class="booking-link aligned-action" href="https://www.expedia.com/" target="_blank" rel="noopener noreferrer"><span class="aligned-icon" aria-hidden="true">✈️</span><span class="aligned-label"> Expedia</span></a>
+    <a class="booking-link aligned-action" href="https://www.priceline.com/" target="_blank" rel="noopener noreferrer"><span class="aligned-icon" aria-hidden="true">🌎</span><span class="aligned-label"> Priceline</span></a>
+    <a class="booking-link aligned-action" href="https://www.kayak.com/" target="_blank" rel="noopener noreferrer"><span class="aligned-icon" aria-hidden="true">🔎</span><span class="aligned-label"> KAYAK</span></a>
+    <a class="booking-link aligned-action" href="https://www.carnival.com/" target="_blank" rel="noopener noreferrer"><span class="aligned-icon" aria-hidden="true">🚢</span><span class="aligned-label"> Carnival Cruise Line</span></a>
+    <a class="booking-link aligned-action" href="https://www.royalcaribbean.com/" target="_blank" rel="noopener noreferrer"><span class="aligned-icon" aria-hidden="true">🚢</span><span class="aligned-label"> Royal Caribbean</span></a>
     <p class="small">These links open external websites. Travel Helper does not process bookings or payments.</p>
   </div>
 
   <div class="card">
-    <h2>📋 My Reservations</h2>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📋</span><span class="aligned-label"> My Reservations</span></h2>
     <label>Reservation Name</label>
     <input id="bookingName" placeholder="Flight, hotel, cruise...">
     <label>Provider</label>
@@ -565,7 +617,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     <input id="bookingDate" type="date">
     <label>Notes</label>
     <textarea id="bookingNotes" placeholder="Check-in details..."></textarea>
-    <button onclick="addBooking()">+ Save Reservation</button>
+    <button onclick="addBooking()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Save Reservation</span></button>
     <div id="bookingList"></div>
     <p class="small">Avoid saving payment card details or passwords here. Information is stored locally on this device.</p>
   </div>
@@ -573,15 +625,15 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 
 <section id="documents" class="page">
- <div class="card"><h2>🔐 Travel Documents & Emergency Info</h2>
+ <div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Travel Documents & Emergency Info</span></h2>
  <p class="small">Your document vault is encrypted on this device. Set a strong passphrase and keep it safe: it cannot be recovered. Documents do not sync between devices. Offline access works after this site has been cached and this device retains its browser data.</p>
  <div id="vaultChoice"><p><strong>The Passport Vault is optional.</strong> You can use Travel Helper without a passport or passphrase.</p><div class="row"><button type="button" onclick="chooseVault()">Enable / Open Passport Vault</button><button type="button" class="secondary" onclick="showPage('dashboard')">Skip for Now</button></div></div>
  <div id="vaultLocked" hidden>
   <label for="vaultPass">Vault passphrase (at least 8 characters)</label><input id="vaultPass" type="password" autocomplete="current-password" placeholder="Enter your private passphrase">
-  <button onclick="unlockVault()">🔓 Create / Unlock Vault</button><button type="button" class="secondary" onclick="lockVault()">Cancel / Skip Vault</button><div id="rememberPassPrompt" hidden role="group" aria-label="Remember passphrase"><p><strong>Would you like this device to remember your vault passphrase?</strong></p><p class="small">Yes asks your browser/password manager to save it. Your browser may decline or ask for confirmation. No means enter it next time.</p><div class="row"><button type="button" onclick="rememberVaultPass(true)">Yes</button><button type="button" class="secondary" onclick="rememberVaultPass(false)">No</button></div></div><p id="vaultStatus" class="small" role="status"></p>
+  <button onclick="unlockVault()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔓</span><span class="aligned-label"> Create / Unlock Vault</span></button><button type="button" class="secondary" onclick="lockVault()">Cancel / Skip Vault</button><div id="rememberPassPrompt" hidden role="group" aria-label="Remember passphrase"><p><strong>Would you like this device to remember your vault passphrase?</strong></p><p class="small">Yes asks your browser/password manager to save it. Your browser may decline or ask for confirmation. No means enter it next time.</p><div class="row"><button type="button" onclick="rememberVaultPass(true)">Yes</button><button type="button" class="secondary" onclick="rememberVaultPass(false)">No</button></div></div><p id="vaultStatus" class="small" role="status"></p>
  </div>
  <div id="vaultOpen" hidden>
-  <div class="row"><button class="secondary" onclick="lockVault()">🔒 Lock Vault</button><button class="secondary" onclick="showDocumentForm()">+ Add Document</button></div>
+  <div class="row"><button class="secondary aligned-action" onclick="lockVault()"><span class="aligned-icon" aria-hidden="true">🔒</span><span class="aligned-label"> Lock Vault</span></button><button class="secondary aligned-action" onclick="showDocumentForm()"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Document</span></button></div>
   <h3>Saved documents</h3><div id="documentList"></div>
   <div id="documentForm" hidden>
    <h3 id="documentFormTitle">Add travel document</h3>
@@ -597,7 +649,7 @@ body.countdown-fullscreen-open{overflow:hidden}
    <div class="row"><button onclick="saveDocument()">Save Document</button><button class="secondary" onclick="cancelDocument()">Cancel</button></div>
   </div>
   <div id="documentViewer" hidden><h3>Document photos</h3><div id="documentPhotos"></div><button class="secondary" onclick="closeDocumentViewer()">Close photos</button></div>
-  <h3>🆘 Emergency Contacts & Travel Insurance</h3>
+  <h3 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🆘</span><span class="aligned-label"> Emergency Contacts & Travel Insurance</span></h3>
   <label>Emergency contact name</label><input id="emName" maxlength="120">
   <label>Relationship</label><input id="emRelation" maxlength="100">
   <label>Emergency phone number</label><input id="emPhone" type="tel" maxlength="60">
@@ -610,23 +662,23 @@ body.countdown-fullscreen-open{overflow:hidden}
  </div>
  </div>
 </section>
-<section id="currency" class="page"><div class="card"><h2>💱 Currency Converter</h2><p class="small">Convert between your home currency and your destination currency.</p><label for="fxAmount">Amount</label><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"><label for="fxSearch">Search country or currency</label><input id="fxSearch" type="search" placeholder="Mexico, Euro, JPY..."><label for="fxFrom">From (home currency)</label><select id="fxFrom"></select><button id="fxSwap" class="secondary" type="button">⇅ Reverse currencies</button><label for="fxTo">To (destination currency)</label><select id="fxTo"></select><div class="notice" aria-live="polite"><strong id="fxResult" style="font-size:26px;overflow-wrap:anywhere">—</strong><p id="fxRate"></p><p id="fxStatus" class="small"></p></div><button id="fxRefresh" type="button">Refresh exchange rates</button><p class="small">Indicative rates from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>. Banks and cash exchanges may charge fees. Budget tracker remains in USD.</p></div></section>
-<section id="planners" class="page"><div class="card"><h2>🗂️ My Vacation Planners</h2><p>Plan multiple vacations independently. Each planner keeps its own dates, budget, checklist, tickets and itinerary.</p><button onclick="newTrip()">+ Create Vacation Planner</button><div id="plannerList"></div></div></section>
-<section id="history" class="page"><div class="card"><div class="row"><h2>🌍 Vacation History</h2><button type="button" class="danger" onclick="deleteAllVacations(true)">Delete All</button></div><p class="small">Swipe left on a vacation to reveal Delete.</p><p>Saved planners automatically appear here. Upcoming, ongoing and past vacations are labeled separately. Confirm completed travel when appropriate.</p><div id="historyStats" class="notice"></div><label for="historySearch">Search vacations</label><input id="historySearch" type="search" placeholder="Destination, trip name or year" oninput="renderVacationLibrary()"><div id="historyList"></div><h3>Past dates — confirm travel</h3><div id="pastTripList"></div></div></section>
-<section id="profile" class="page"><div class="card"><h2>👤 My Profile</h2><img id="profilePhotoPreview" hidden alt="Profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%"><label for="profilePhoto">Profile photo</label><input id="profilePhoto" type="file" accept="image/*"><button class="secondary" onclick="removeProfilePhoto()">Remove photo</button><label for="profileName">Display name</label><input id="profileName" maxlength="100" autocomplete="name"><label for="profileHome">Home city / country</label><input id="profileHome" maxlength="120"><label for="profileBio">About me / travel interests</label><textarea id="profileBio" maxlength="1000"></textarea><label for="profileFavorite">Favorite destination</label><input id="profileFavorite" maxlength="120"><button onclick="saveTravelerProfile()">Save Profile</button><p id="profileStatus" role="status"></p><p class="small">This is a personal profile on this device, not an online account. No password or cloud sync is provided.</p></div></section></main>
+<section id="currency" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">💱</span><span class="aligned-label"> Currency Converter</span></h2><p class="small">Convert between your home currency and your destination currency.</p><label for="fxAmount">Amount</label><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"><label for="fxSearch">Search country or currency</label><input id="fxSearch" type="search" placeholder="Mexico, Euro, JPY..."><label for="fxFrom">From (home currency)</label><select id="fxFrom"></select><button id="fxSwap" class="secondary aligned-action" type="button"><span class="aligned-icon" aria-hidden="true">⇅</span><span class="aligned-label"> Reverse currencies</span></button><label for="fxTo">To (destination currency)</label><select id="fxTo"></select><div class="notice" aria-live="polite"><strong id="fxResult" style="font-size:26px;overflow-wrap:anywhere">—</strong><p id="fxRate"></p><p id="fxStatus" class="small"></p></div><button id="fxRefresh" type="button">Refresh exchange rates</button><p class="small">Indicative rates from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>. Banks and cash exchanges may charge fees. Budget tracker remains in USD.</p></div></section>
+<section id="planners" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🗂️</span><span class="aligned-label"> My Vacation Planners</span></h2><p>Plan multiple vacations independently. Each planner keeps its own dates, budget, checklist, tickets and itinerary.</p><button onclick="newTrip()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Create Vacation Planner</span></button><div id="plannerList"></div></div></section>
+<section id="history" class="page"><div class="card"><div class="row"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></h2><button type="button" class="danger aligned-action" onclick="deleteAllVacations(true)"><span class="aligned-icon" aria-hidden="true">🗑️</span><span class="aligned-label"> Delete All</span></button></div><p class="small">Swipe left on a vacation to reveal Delete.</p><p>Saved planners automatically appear here. Upcoming, ongoing and past vacations are labeled separately. Confirm completed travel when appropriate.</p><div id="historyStats" class="notice"></div><label for="historySearch">Search vacations</label><input id="historySearch" type="search" placeholder="Destination, trip name or year" oninput="renderVacationLibrary()"><div id="historyList"></div><h3>Past dates — confirm travel</h3><div id="pastTripList"></div></div></section>
+<section id="profile" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></h2><img id="profilePhotoPreview" hidden alt="Profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%"><label for="profilePhoto">Profile photo</label><input id="profilePhoto" type="file" accept="image/*"><button class="secondary" onclick="removeProfilePhoto()">Remove photo</button><label for="profileName">Display name</label><input id="profileName" maxlength="100" autocomplete="name"><label for="profileHome">Home city / country</label><input id="profileHome" maxlength="120"><label for="profileBio">About me / travel interests</label><textarea id="profileBio" maxlength="1000"></textarea><label for="profileFavorite">Favorite destination</label><input id="profileFavorite" maxlength="120"><button onclick="saveTravelerProfile()">Save Profile</button><p id="profileStatus" role="status"></p><p class="small">This is a personal profile on this device, not an online account. No password or cloud sync is provided.</p></div></section></main>
 
 <div id="shareMenu" class="share-menu" onclick="if(event.target===this)closeShare()">
   <div class="share-box">
-    <h2>📤 Share & Export</h2>
-    <button onclick="shareNative()">📱 Share Using Phone</button>
-    <button onclick="downloadPlan()">📁 Save to Files</button>
-    <button onclick="saveImage()">🖼️ Save Summary Image</button>
-    <button onclick="emailPlan()">✉️ Email Trip</button>
-    <button onclick="textPlan()">💬 Text Trip</button>
-    <button onclick="shareFacebook()">📘 Share on Facebook</button>
-    <button onclick="shareInstagram()">📸 Share to Instagram</button>
-    <button onclick="printPlan()">🖨️ Print Trip</button>
-    <button class="secondary" onclick="closeShare()">Close</button>
+    <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📤</span><span class="aligned-label"> Share & Export</span></h2>
+    <button onclick="shareNative()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📱</span><span class="aligned-label"> Share Using Phone</span></button>
+    <button onclick="downloadPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📁</span><span class="aligned-label"> Save to Files</span></button>
+    <button onclick="saveImage()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🖼️</span><span class="aligned-label"> Save Summary Image</span></button>
+    <button onclick="emailPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">✉️</span><span class="aligned-label"> Email Trip</span></button>
+    <button onclick="textPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💬</span><span class="aligned-label"> Text Trip</span></button>
+    <button onclick="shareFacebook()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📘</span><span class="aligned-label"> Share on Facebook</span></button>
+    <button onclick="shareInstagram()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📸</span><span class="aligned-label"> Share to Instagram</span></button>
+    <button onclick="printPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🖨️</span><span class="aligned-label"> Print Trip</span></button>
+    <button class="secondary aligned-action" onclick="closeShare()"><span class="aligned-icon" aria-hidden="true">✕</span><span class="aligned-label"> Close</span></button>
   </div>
 </div>
 
@@ -934,7 +986,7 @@ function renderChecklist(){
    const line=document.createElement("button");line.type="button";line.className="packing-choice packed-toggle";
    const name=document.createElement("span");name.textContent=item.name;
    const mark=document.createElement("span");mark.className="packed-mark";mark.setAttribute("aria-hidden","true");
-   function paint(){const packed=item.packed===true;line.setAttribute("aria-pressed",String(packed));mark.textContent=packed?"✓":"Tap to check";line.classList.toggle("is-packed",packed);}
+   function paint(){const packed=item.packed===true;line.setAttribute("aria-pressed",String(packed));mark.textContent=packed?"✓":"○";line.classList.toggle("is-packed",packed);}
    line.append(name,mark);line.onclick=()=>{item.packed=item.packed!==true;save();paint();updatePackedProgress();};paint();grid.append(line);
   }
   updatePackedProgress();
@@ -1769,8 +1821,15 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
   function persist(){
     try{localStorage.setItem(key,JSON.stringify(prefs));return true;}catch{return false;}
   }
+  function alignLayoutText(node,text,kind){
+    const match=String(text).match(/^([^\p{L}\p{N}\s]+)\s+(.+)$/u);
+    const icon=document.createElement("span"),label=document.createElement("span");
+    icon.className="aligned-icon";icon.setAttribute("aria-hidden","true");icon.textContent=match?match[1]:"";
+    label.className="aligned-label";label.textContent=match?" "+match[2]:String(text);
+    node.classList.add(kind);node.replaceChildren(icon,label);
+  }
   function trigger(group,host,before){
-    const b=document.createElement("button");b.type="button";b.className="secondary no-print layout-edit-trigger";b.textContent=group.button||"☷ Rearrange sections";b.onclick=()=>open(group,b);
+    const b=document.createElement("button");b.type="button";b.className="secondary no-print layout-edit-trigger";alignLayoutText(b,group.button||"☷ Rearrange sections","aligned-action");b.onclick=()=>open(group,b);
     host.insertBefore(b,before||null);return b;
   }
   function registerStatic(id,title,parent,nodes,label,handles,button,before,anchor){
@@ -1834,7 +1893,7 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
     for(const item of draft){
       const r=document.createElement("div");r.className="layout-row";r.dataset.layoutId=item.id;
       const handle=document.createElement("span");handle.className="layout-handle";handle.textContent="☰";handle.setAttribute("aria-hidden","true");handle.setAttribute("title","Drag to reorder");
-      const label=document.createElement("span");label.className="layout-row-label";label.textContent=item.label;
+      const label=document.createElement("span");label.className="layout-row-label";alignLayoutText(label,item.label,"aligned-layout-label");
       const up=document.createElement("button"),down=document.createElement("button");
       for(const [b,delta,cls,symbol] of [[up,-1,"layout-up","↑"],[down,1,"layout-down","↓"]]){
         b.type="button";b.className="secondary layout-step "+cls;b.textContent=symbol;b.setAttribute("aria-label","Move "+item.label+(delta<0?" up":" down"));b.onclick=()=>move(r,delta);
