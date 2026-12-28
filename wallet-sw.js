@@ -1,7 +1,7 @@
-const CACHE='travel-wallet-v1';
+const CACHE='travel-wallet-v2';
 const PDF_PARTS=['./wallet-pdf-00.part','./wallet-pdf-01.part','./wallet-pdf-02.part'];
 const WORKER_PARTS=['./wallet-worker-00.part','./wallet-worker-01.part','./wallet-worker-02.part','./wallet-worker-03.part','./wallet-worker-04.part','./wallet-worker-05.part'];
-const ASSETS=['./index.html','./wallet.html','./wallet.css','./wallet.js','./zxing.min.js',...PDF_PARTS,...WORKER_PARTS];
+const ASSETS=['./index.html','./wallet.html','./wallet.css','./wallet-v2.js','./zxing.min.js',...PDF_PARTS,...WORKER_PARTS];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('travel-wallet-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 async function moduleResponse(parts){
