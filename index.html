@@ -494,8 +494,6 @@ main .card>button:not(.packing-choice):not(.layout-edit-trigger),main .card .hom
 main .card>button.aligned-action,main .card .home-subject>button.aligned-action{grid-template-columns:var(--planner-icon) minmax(0,1fr);text-align:left}
 main .card .home-subject>p>button.aligned-action{display:grid;width:100%}
 main .card #selectedTripHeading~.front-booking-numbers{margin-top:10px}
-#dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto}
-#dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"])>button:not(.layout-edit-trigger){min-height:62px;align-items:center}
 #dashboard .home-subject>.row:has(>button[onclick="newTrip()"]){grid-template-columns:repeat(2,minmax(0,1fr))}
 .overview-subject{padding:var(--planner-card-pad);margin:0 0 14px;border:0;border-radius:15px;box-shadow:0 3px 12px #0001}
 #dashboard .dashboard-overview-slot>.page>.overview-subject{margin:0 0 14px}
@@ -552,8 +550,6 @@ main .card .packed-toggle{grid-template-columns:minmax(0,1fr) 1.65rem;align-item
  .aligned-card-heading h2,#history .card>.row:first-child h2{font-size:18px}
  .aligned-card-heading>button,#history .card>.row:first-child>button{min-height:44px;padding:8px;font-size:13px}
  .home-action-card .home-actions-grid{grid-template-columns:1fr}
- #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:repeat(2,minmax(0,1fr))}
- #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"])>button:not(.layout-edit-trigger){font-size:14px;min-height:64px;padding:9px 8px}
  .ticker-options{grid-template-columns:repeat(2,minmax(0,1fr))}
  #appearancePanel .row:has(>button){grid-template-columns:1fr}
  #appearancePanel .row>button{min-height:44px}
@@ -571,7 +567,6 @@ main .card .packed-toggle{grid-template-columns:minmax(0,1fr) 1.65rem;align-item
  :root{--planner-card-pad:13px;--planner-icon:21px;--planner-icon-gap:6px}
  .aligned-card-heading,#history .card>.row:first-child{grid-template-columns:1fr}
  .aligned-card-heading>button,#history .card>.row:first-child>button{width:100%}
- #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:1fr}
  .layout-shell{padding:12px}
  .layout-row{grid-template-columns:34px minmax(0,1fr) 36px 36px;gap:5px;padding:6px}
  .layout-handle,.layout-step{min-width:34px;width:34px}
@@ -580,16 +575,11 @@ main .card .packed-toggle{grid-template-columns:minmax(0,1fr) 1.65rem;align-item
 @media print{main>.layout-edit-trigger,.layout-edit-trigger{display:none!important}}
 /* Keep the final shortcut row balanced at every screen width. */
 #dashboard .home-subject>.row:has(>button[onclick="showPage('planners')"]){grid-template-columns:repeat(3,minmax(0,1fr))}
-#dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:749px){
- #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+
 @media(max-width:600px){
  #dashboard .home-subject>.row:has(>button[onclick="showPage('planners')"]){grid-template-columns:1fr}
 }
-@media(max-width:365px){
- #dashboard .home-subject>.row:has(>button[onclick="showPage('checklist')"]){grid-template-columns:1fr}
-}
+
 </style>
 </head>
 
@@ -676,27 +666,7 @@ main .card .packed-toggle{grid-template-columns:minmax(0,1fr) 1.65rem;align-item
     <button onclick="saveTripDetails()">Save Trip Details</button>
   </details></div>
 
-  <div class="card">
-    <details class="home-subject" open><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🧭</span><span class="aligned-label"> Quick Access</span></summary>
-    <div class="row">
-      <button onclick="showPage('checklist')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Checklist</span></button>
-      <button onclick="showPage('budget')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💰</span><span class="aligned-label"> Budget</span></button>
-<button onclick="showPage('currency')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💱</span><span class="aligned-label"> Currency Converter</span></button>
-      <button onclick="showPage('itinerary')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📅</span><span class="aligned-label"> Itinerary</span></button>
-      <button onclick="showPage('tracker')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">⏱️</span><span class="aligned-label"> Time Tracker</span></button>
-      <button onclick="showPage('excursions')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🏝️</span><span class="aligned-label"> Excursions</span></button>
-      <button onclick="showPage('reminders')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔔</span><span class="aligned-label"> Reminders</span></button>
-      <button onclick="showPage('booking')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌴</span><span class="aligned-label"> Booking &amp; Reservations</span></button>
-      <button onclick="showPage('documents')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Travel Documents</span></button>
-      <button onclick="location.href='wallet.html'" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Digital Travel Wallet</span></button>
-      <button onclick="showPage('planners')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🗂️</span><span class="aligned-label"> Vacation Planners</span></button>
-      <button onclick="showPage('history')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></button>
-      <button onclick="showPage('profile')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></button>
-      <button onclick="showPage('dataTools')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💾</span><span class="aligned-label"> Backup &amp; Calendar</span></button>
-      <button onclick="openShare()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📤</span><span class="aligned-label"> Share &amp; Export</span></button>
-      <button onclick="openAppearance('body')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🎨</span><span class="aligned-label"> Background &amp; Appearance</span></button>
-    </div>
-  </details></div>
+
 
     <div class="card"><details class="home-subject"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Passport Information</span></summary><p id="savedPassportStatus" class="small" role="status"></p><p class="small">Optional: securely store passport details or a photo. No vault is required to use Travel Helper.</p><button onclick="showPage('documents')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🔐</span><span class="aligned-label"> Passport Vault Options</span></button></details></div>
   <div class="card"><details class="home-subject"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🎟️</span><span class="aligned-label"> Tickets & Reservations</span></summary><p><button type="button" onclick="location.href='wallet.html'" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Open Digital Travel Wallet</span></button></p><div id="savedTicketCards" class="no-print"></div><p class="small">Saved on this device, not encrypted. Avoid entering payment details.</p><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" autocomplete="off"><label for="bookingReference">Booking / Confirmation Number</label><input id="bookingReference" autocomplete="off"><label for="seatNumber">Seat Number</label><input id="seatNumber"><label for="flightNumber">Flight / Train Number</label><input id="flightNumber"><button onclick="saveHomeTravelInfo()">Save Tickets & Reservations</button></details></div>
@@ -2195,7 +2165,7 @@ for(const el of document.querySelectorAll("[data-ticker]")){el.addEventListener(
 </script>
 <div id="appearancePanel" hidden class="no-print" role="dialog" aria-modal="true" aria-label="Customize appearance"><div class="appearance-box"><h2>🎨 Customize appearance</h2><p class="small">Choose a page or individual section. Photos and colors stay in this browser; do not upload sensitive documents here.</p><label for="appearanceTarget">Customize</label><select id="appearanceTarget"></select><div class="row"><label>Background<input type="color" id="appearanceBg"></label><label>Text<input type="color" id="appearanceFg"></label><label>Buttons<input type="color" id="appearanceAccent"></label></div><h3>Travel background gallery</h3><div class="appearance-presets" id="appearancePresets"></div><label for="appearanceFile">Upload your own photo</label><input type="file" id="appearanceFile" accept="image/*"><label for="appearancePlacement">Photo placement</label><select id="appearancePlacement"><option value="banner">Photo banner</option><option value="background">Background photo</option></select><img id="appearancePreview" alt="Selected travel background preview" hidden><label for="appearanceVisibility">Photo visibility <output id="appearanceVisibilityValue"></output></label><input type="range" id="appearanceVisibility" min="0" max="100" value="100"><div id="appearanceCardControls"><label for="appearanceCardTransparency">Card transparency <output id="appearanceCardValue"></output></label><input type="range" id="appearanceCardTransparency" min="0" max="65" value="20"><p class="small">Increase transparency to see more of the picture behind your trip details.</p></div><button type="button" class="secondary" id="appearanceShare" disabled>Share / save selected photo</button><div class="row"><button type="button" id="appearanceRemove" class="secondary">Remove photo</button><button type="button" id="appearanceReset" class="secondary">Reset selected section</button><button type="button" id="appearanceResetAll" class="secondary">Reset all page colors and photos</button></div><p id="appearanceStatus" role="status"></p><button type="button" id="appearanceClose">Done</button></div></div>
 <script>
-(()=>{const el=id=>document.getElementById(id),key="travelHelperPageAppearanceV1",defaults={bg:"#ffffff",fg:"#183047",accent:"#087caa",placement:"banner",visibility:100,transparency:20};const presets=[["island","Tropical island"],["flight","Airplane above clouds"],["cruise","Cruise vacation"],["mountains","Mountain getaway"],["city","City vacation"],["road","Road trip"]];const presetMap=new Map(presets);let prefs={};try{prefs=JSON.parse(localStorage.getItem(key))||{};}catch{}const targets=new Map();const add=(id,label,node)=>{if(node)targets.set(id,{label,node});};add("body","Entire app background",document.body);add("header","Header / banner",document.querySelector("header"));add("sidebar","Side menu",el("sidebar"));for(const page of document.querySelectorAll("main > .page")){add(page.id,"Page: "+page.id,page);[...page.querySelectorAll(".card")].forEach((card,i)=>{const title=card.querySelector("h2,summary")?.textContent.trim()||"Section "+(i+1);add(page.id+"-card-"+i,page.id+" / "+title,card);});}const select=el("appearanceTarget");for(const [id,t] of targets)select.add(new Option(t.label,id));
+(()=>{const el=id=>document.getElementById(id),key="travelHelperPageAppearanceV1",defaults={bg:"#ffffff",fg:"#183047",accent:"#087caa",placement:"banner",visibility:100,transparency:20};const presets=[["island","Tropical island"],["flight","Airplane above clouds"],["cruise","Cruise vacation"],["mountains","Mountain getaway"],["city","City vacation"],["road","Road trip"]];const presetMap=new Map(presets);let prefs={};try{prefs=JSON.parse(localStorage.getItem(key))||{};}catch{}const targets=new Map();const add=(id,label,node)=>{if(node)targets.set(id,{label,node});};add("body","Entire app background",document.body);add("header","Header / banner",document.querySelector("header"));add("sidebar","Side menu",el("sidebar"));for(const page of document.querySelectorAll("main > .page")){add(page.id,"Page: "+page.id,page);[...page.querySelectorAll(".card")].forEach((card,i)=>{const title=card.querySelector("h2,summary")?.textContent.trim()||"Section "+(i+1);add(page.id+"-card-"+(page.id==="dashboard"&&i>=5?i+1:i),page.id+" / "+title,card);});}const select=el("appearanceTarget");for(const [id,t] of targets)select.add(new Option(t.label,id));
 function safeColor(v,d){return /^#[0-9a-f]{6}$/i.test(v||"")?v:d;}function contrast(hex){const a=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]>.179?"#000000":"#ffffff";}
 function imageSource(p){if(presetMap.has(p?.preset))return "presets/"+p.preset+".jpg";if(typeof p?.photo==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.photo))return p.photo;return "";}
 function percent(v,fallback,max=100){return Number.isFinite(+v)?Math.max(0,Math.min(max,+v)):fallback;}
@@ -2270,7 +2240,7 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
   }
   function registerStatic(id,title,parent,nodes,label,handles,button,before,anchor){
     if(nodes.length<2)return;
-    const original=nodes.map((node,i)=>({node,id:id+"-"+i,label:label(node,i)}));
+    const original=nodes.map((node,i)=>({node,id:id+"-"+(id==="sections-dashboard"&&i>=5?i+1:i),label:label(node,i)}));
     const group={id,title,parent,anchor,items:()=>Array.from(parent.children).map(n=>original.find(x=>x.node===n)).filter(Boolean),defaults:()=>original.slice(),button};
     groups.set(id,group);
     for(const item of original){for(const h of handles(item.node)){h.dataset.layoutGroup=id;h.classList.add("layout-hold");h.title="Press and hold to rearrange";}}
@@ -2300,11 +2270,6 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
   sidebar.append(close);
   const menu=direct(sidebar,"button");
   registerStatic("side-menu","Rearrange side menu",sidebar,menu,n=>n.textContent.trim(),n=>[n],"☷ Rearrange menu",menu[0],null);
-  const quick=document.querySelector("#dashboard .card:has(button[onclick=\"showPage('checklist')\"]) .row");
-  if(quick){
-    const buttons=direct(quick,"button");
-    registerStatic("quick-access","Rearrange quick access",quick,buttons,n=>n.textContent.trim(),n=>[n],"☷ Rearrange shortcuts",buttons[0],null);
-  }
   const actionLabel=n=>n.textContent.trim(), actionHandles=n=>[n];
   function actionGroup(id,title,parent,selector="button",caption="☷ Rearrange options"){
     if(!parent)return;const nodes=direct(parent,selector);if(nodes.length<2)return;
