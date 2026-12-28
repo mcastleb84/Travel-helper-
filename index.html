@@ -286,6 +286,20 @@ body.countdown-fullscreen-open{overflow:hidden}
 @media (orientation:landscape){#countdownFullscreen .timer-grid{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,1000px)}#countdownFullscreen .timer-unit strong{font-size:clamp(32px,9vw,96px)}#countdownFullscreen .full-shell{gap:10px}}
 @media print{#countdownFullscreen{display:none!important}}
 </style>
+
+<style>
+[data-countdown-save]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.countdown-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.countdown-actions .countdown-expand{margin:0}
+#countdownSaveDialog{width:min(92vw,440px);max-height:90dvh;padding:20px;border:0;border-radius:18px;background:#fff;color:#183047;box-shadow:0 14px 60px #10243b55;overflow:auto}
+#countdownSaveDialog::backdrop{background:#10243b99}
+#countdownSaveDialog h2{margin:0 0 12px}
+#countdownSaveDialog img{display:block;width:100%;max-height:44dvh;object-fit:contain;border-radius:10px;background:#eef2f5}
+#countdownSaveDialog img[hidden]{display:none}
+#countdownSaveDialog button{width:100%;margin-top:9px;min-height:44px}
+#countdownSaveStatus{font-size:14px;margin:10px 0}
+@media print{#countdownSaveDialog{display:none!important}}
+</style>
 </head>
 
 <body>
@@ -1869,7 +1883,7 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
   dialog.addEventListener("close",()=>{stopDrag();active=null;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
   function clearHold(){if(hold){clearTimeout(hold.timer);hold=null;}}
   document.addEventListener("pointerdown",e=>{
-    if(dialog.open||!e.isPrimary||e.button!==0)return;
+    if(dialog.open||!e.isPrimary||e.button!==0||e.target.closest?.("[data-countdown-save]"))return;
     const h=e.target.closest?.("[data-layout-group]"),g=h&&groups.get(h.dataset.layoutGroup);if(!g||g.items().length<2)return;
     clearHold();hold={node:h,x:e.clientX,y:e.clientY,id:e.pointerId,timer:setTimeout(()=>{
       if(!hold)return;suppressNode=h;suppressUntil=Date.now()+1200;clearHold();open(g,h);
@@ -1955,6 +1969,126 @@ el("appearanceFile").onchange=async()=>{const file=el("appearanceFile").files[0]
     grid.dataset.expandCountdown="true";
     grid.addEventListener("click",expand);
   }
+})();
+</script>
+
+<dialog id="countdownSaveDialog" class="no-print" aria-labelledby="countdownSaveTitle">
+  <h2 id="countdownSaveTitle">Save countdown</h2>
+  <img id="countdownSavePreview" alt="Preview of your countdown image" hidden>
+  <p id="countdownSaveStatus" role="status">Preparing image…</p>
+  <button type="button" id="countdownSaveImage" disabled>Save image</button>
+  <button type="button" id="countdownDownloadImage" class="secondary" disabled>Download PNG</button>
+  <button type="button" id="countdownCancelSave" class="secondary">Cancel</button>
+</dialog>
+<script>
+(()=>{
+  const el=id=>document.getElementById(id), menu=el("countdownSaveDialog"),preview=el("countdownSavePreview");
+  const save=el("countdownSaveImage"),download=el("countdownDownloadImage"),status=el("countdownSaveStatus");
+  const full=el("countdownFullscreen");
+  let hold=null,suppressedUntil=0,objectURL=null,file=null,generation=0,returnFocus=null;
+  function clearHold(){if(hold){clearTimeout(hold.timer);hold=null;}}
+  function rounded(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function fillText(ctx,value,x,y,maxWidth,size,weight,font){
+    const str=String(value||"");
+    ctx.font=weight+" "+size+"px "+font;
+    const measured=ctx.measureText(str).width;
+    if(measured>maxWidth)ctx.font=weight+" "+Math.max(12,Math.floor(size*maxWidth/measured))+"px "+font;
+    ctx.fillText(str,x,y,maxWidth);
+  }
+  function capture(card,prefix,message,title){
+    const style=getComputedStyle(card);
+    const grid=card.querySelector(".timer-grid");
+    const tiles=[...grid.querySelectorAll(".timer-unit")].map(tile=>{
+      const cs=getComputedStyle(tile),number=tile.querySelector("strong"),ns=getComputedStyle(number);
+      return {value:number.textContent,label:tile.querySelector("span").textContent,bg:cs.backgroundColor,border:cs.borderTopColor,borderWidth:parseFloat(cs.borderTopWidth)||0,bottomWidth:parseFloat(cs.borderBottomWidth)||0,color:ns.color,font:ns.fontFamily};
+    });
+    return {title,message:el(message).textContent,date:el("countdownTripDate").textContent,bg:style.backgroundColor,image:style.backgroundImage,fg:style.color,font:style.fontFamily,tiles};
+  }
+  async function makeImage(snapshot){
+    const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1280;
+    const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable");
+    const W=canvas.width,H=canvas.height;
+    ctx.fillStyle="#10243b";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=snapshot.bg;ctx.fillRect(0,0,W,H);
+    const colors=snapshot.image.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi)||[];
+    const photo=snapshot.image.match(/url\(["']?(data:image\/[^)"']+)["']?\)/i);
+    if(photo){
+      try{
+        const img=new Image();img.src=photo[1];await img.decode();
+        const scale=Math.max(W/img.width,H/img.height),w=img.width*scale,h=img.height*scale;
+        ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+      }catch{}
+    }
+    if(snapshot.image.includes("gradient")&&colors.length>=2){
+      const gradient=ctx.createLinearGradient(0,0,W,H);gradient.addColorStop(0,colors[0]);gradient.addColorStop(1,colors[1]);ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+    }
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=snapshot.fg;
+    fillText(ctx,snapshot.title,W/2,130,960,58,750,snapshot.font);
+    snapshot.tiles.forEach((tile,i)=>{
+      const x=60+(i%2)*490,y=240+Math.floor(i/2)*325,w=470,h=295;
+      rounded(ctx,x,y,w,h,28);ctx.fillStyle=tile.bg;ctx.fill();
+      if(tile.borderWidth>0){ctx.strokeStyle=tile.border;ctx.lineWidth=Math.max(3,tile.borderWidth*3);ctx.stroke();}
+      else if(tile.bottomWidth>0){ctx.strokeStyle=tile.border;ctx.lineWidth=Math.max(3,tile.bottomWidth*3);ctx.beginPath();ctx.moveTo(x+12,y+h);ctx.lineTo(x+w-12,y+h);ctx.stroke();}
+      ctx.fillStyle=tile.color;fillText(ctx,tile.value,x+w/2,y+112,w-30,126,750,tile.font);fillText(ctx,tile.label,x+w/2,y+225,w-30,42,500,snapshot.font);
+    });
+    ctx.fillStyle=snapshot.fg;
+    fillText(ctx,snapshot.message,W/2,970,960,47,600,snapshot.font);
+    fillText(ctx,snapshot.date,W/2,1090,960,42,700,snapshot.font);
+    return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("Could not create image")),"image/png"));
+  }
+  function releaseURL(){if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}preview.removeAttribute("src");preview.hidden=true;}
+  async function openMenu(card,prefix,message,title,button){
+    if(menu.open)return;
+    clearHold();const snapshot=capture(card,prefix,message,title);
+    returnFocus=button;file=null;releaseURL();save.disabled=download.disabled=true;status.textContent="Preparing image…";
+    const token=++generation;menu.showModal();
+    try{
+      const blob=await makeImage(snapshot);if(!menu.open||token!==generation)return;
+      file=new File([blob],"Travel-Helper-countdown.png",{type:"image/png"});
+      objectURL=URL.createObjectURL(blob);preview.src=objectURL;preview.hidden=false;save.disabled=download.disabled=false;
+      status.textContent="Save a snapshot of the countdown to your device.";
+    }catch{if(token===generation)status.textContent="Could not prepare the image. Close and try again.";}
+  }
+  function downloadPNG(){
+    if(!file||!objectURL)return;
+    const a=document.createElement("a");a.href=objectURL;a.download=file.name;document.body.append(a);a.click();a.remove();
+    status.textContent="Download requested. Check your Downloads folder.";
+  }
+  save.onclick=async()=>{
+    if(!file)return;
+    try{
+      if(navigator.canShare?.({files:[file]})&&navigator.share){
+        await navigator.share({files:[file]});
+      }else downloadPNG();
+    }catch(error){if(error.name!=="AbortError")status.textContent="Sharing is unavailable. Tap Download PNG instead.";}
+  };
+  download.onclick=downloadPNG;
+  el("countdownCancelSave").onclick=()=>menu.close();
+  menu.addEventListener("close",()=>{generation++;file=null;releaseURL();if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
+  function bind(region,launch){
+    region.dataset.countdownSave="true";
+    region.addEventListener("pointerdown",event=>{
+      if(!event.isPrimary||event.button!==0||menu.open)return;
+      clearHold();hold={id:event.pointerId,x:event.clientX,y:event.clientY,timer:setTimeout(()=>{clearHold();suppressedUntil=Date.now()+1400;launch();},550)};
+    });
+    region.addEventListener("contextmenu",event=>{event.preventDefault();if(!menu.open){clearHold();suppressedUntil=Date.now()+1400;launch();}});
+    region.addEventListener("click",event=>{if(Date.now()<suppressedUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
+  }
+  document.addEventListener("pointermove",event=>{if(hold&&hold.id===event.pointerId&&Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>10)clearHold();},true);
+  for(const type of ["pointerup","pointercancel","scroll"])document.addEventListener(type,clearHold,true);
+  for(const [prefix,message,title] of [["home","countdownMessage","⏳ Vacation Countdown"],["track","trackerMessage","⏱️ Time Tracker"]]){
+    const card=el(prefix+"Days").closest(".timer-card"),grid=card.querySelector(".timer-grid"),expand=card.querySelector(".countdown-expand");
+    const button=document.createElement("button");button.type="button";button.className="countdown-expand no-print";button.textContent="Save image";
+    const actions=document.createElement("div");actions.className="countdown-actions no-print";expand.before(actions);actions.append(expand,button);
+    const launch=()=>openMenu(card,prefix,message,title,button);
+    button.onclick=launch;bind(grid,launch);bind(el(message),launch);
+    if(prefix==="home")bind(el("countdownTripDate"),launch);
+  }
+  const fullButton=document.createElement("button");fullButton.type="button";fullButton.className="countdown-expand no-print";fullButton.textContent="Save image";full.querySelector(".full-shell").append(fullButton);
+  const fullLaunch=()=>openMenu(full,"fullCountdown","fullCountdownMessage",el("fullCountdownTitle").textContent,fullButton);
+  fullButton.onclick=fullLaunch;for(const region of full.querySelectorAll(".timer-grid,.full-message,.full-date,#fullCountdownTitle"))bind(region,fullLaunch);
 })();
 </script>
 </body>
