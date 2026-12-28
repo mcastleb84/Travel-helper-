@@ -296,6 +296,55 @@ nav.row[aria-label="Page navigation"] button .aligned-icon,nav.row[aria-label="P
 .layout-row-label.aligned-layout-label{display:grid;grid-template-columns:1.55rem minmax(0,1fr);gap:.5rem;align-items:start}
 @media(max-width:380px){.aligned-card-heading{grid-template-columns:minmax(0,1fr)}.aligned-card-heading button{width:100%}.home-subject>summary.aligned-summary{grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.45rem;font-size:16px}.home-subject>summary.aligned-summary:after{min-width:55px;font-size:11px;padding:4px}.packing-grid{gap:6px}.packing-choice{padding:9px 5px;column-gap:5px}}
 
+
+/* Planner refinement: consistent navigation, quick overview and data recovery. */
+.topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.topbar h1{font-size:clamp(17px,4.6vw,29px);line-height:1.2;overflow-wrap:anywhere;text-align:center}
+.topbar button{min-height:44px;min-width:44px;padding:9px 11px}
+header .storage-line{margin:8px 0 0;font-size:12px;color:inherit;opacity:.87;line-height:1.35}
+.sidebar button[aria-current="page"]{outline:2px solid #087caa;background:#e4f6fb;color:#10243b}
+.sidebar button:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0b8abd;outline-offset:2px}
+.home-action-card .home-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.home-actions-grid>button{display:grid;grid-template-columns:1.55rem minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:48px}
+.trip-overview{margin:17px 0 0;border:1px solid #cedce5;border-radius:13px;padding:15px;background:#f4f9fb;color:#183047}
+.trip-overview[hidden]{display:none!important}
+.trip-overview h3{margin:0 0 7px;font-size:20px;overflow-wrap:anywhere}
+.trip-overview .trip-meta{font-size:14px;margin:4px 0 12px;color:#526a7c}
+.trip-overview .overview-caption{font-size:13px;font-weight:700;color:#49647a;margin:0 0 5px}
+.overview-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.overview-tile{background:#fff;border:1px solid #dbe6ec;border-radius:10px;padding:9px 7px;min-width:0;display:flex;flex-direction:column;gap:5px;line-height:1.3}
+.overview-tile strong{font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.overview-tile span{font-size:12px;color:#536b7d;line-height:1.3}
+.overview-tile.overdue strong{color:#a32537}
+.overview-next{border-top:1px solid #d7e2eb;padding-top:10px;margin:4px 0 10px;font-size:14px;overflow-wrap:anywhere}
+.trip-overview .overview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trip-overview button{min-height:44px;overflow-wrap:anywhere}
+.custom-surface .trip-overview{background:var(--surface-bg);color:var(--surface-fg);border-color:currentColor}
+.custom-surface .trip-overview :is(.trip-meta,.overview-caption,.overview-tile span){color:inherit}
+.custom-surface .overview-tile{background:var(--surface-bg);color:inherit;border-color:currentColor}
+.backup-callout{padding:13px;border:1px solid #dce4ec;border-radius:12px;background:#f3f8fb;color:#183047;margin:10px 0}
+.backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.backup-actions button{min-height:48px;text-align:left}
+#backupStatus,#backupPreview,#recoveryInfo{overflow-wrap:anywhere}
+#backupPreview[hidden],#backupApply[hidden],#backupCancel[hidden]{display:none!important}
+#plannerFind{margin-bottom:9px}
+@media(max-width:430px){.topbar{gap:5px}.topbar button{padding:9px 8px}.topbar h1{font-size:clamp(16px,4.7vw,22px)}.home-action-card .home-actions-grid,.trip-overview .overview-actions{grid-template-columns:1fr}.overview-tiles{gap:5px}.overview-tile{padding:8px 5px}.overview-tile strong{font-size:15px}.backup-actions{grid-template-columns:1fr}}
+@media print{.storage-line,#dataTools,.home-actions-grid,.trip-overview,.overview-actions{display:none!important}}
+
+
+#tripCreateDialog{width:min(94vw,500px);max-height:88dvh;border:0;border-radius:17px;padding:18px;color:#183047;background:#fff;box-shadow:0 16px 50px #10243b66;overflow:auto}
+#tripCreateDialog::backdrop{background:#10243bb8}
+#tripCreateDialog h2{margin:0 0 6px}
+#tripCreateDialog .create-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#tripCreateDialog button{min-height:44px}
+#tripCreateDialog .create-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#tripCreateDialog .error{color:#b42336;font-size:14px}
+@media(max-width:350px){#tripCreateDialog .create-dates{grid-template-columns:1fr}}
+@media print{#tripCreateDialog{display:none!important}}
+
+
+#printTripSheet{display:none!important}
+@media print{#documents,#profile,#dataTools{display:none!important}body.print-trip-mode> :not(#printTripSheet){display:none!important}body.print-trip-mode>#printTripSheet{display:block!important;padding:20px;background:white;color:#111}#printTripSheet pre{font:14px/1.5 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}}
 </style>
 <style>
 /* Personal layout editor */
@@ -358,16 +407,16 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 <header>
   <div class="topbar">
-    <button onclick="openSidebar()">☰ Menu</button>
+    <button id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" onclick="openSidebar()">☰ Menu</button>
     <h1>✈️ Travel Helper</h1>
-    <button onclick="openShare()">↗</button><button type="button" onclick="openAppearance()" aria-label="Customize page">🎨</button>
+    <button type="button" aria-label="Share and export trip" onclick="openShare()">↗</button><button type="button" onclick="openAppearance()" aria-label="Customize page">🎨</button>
   </div>
-  <p>Plan • Pack • Budget • Explore</p>
+  <p>Plan • Pack • Budget • Explore</p><p id="storageStatus" class="storage-line" role="status">Trips stored on this device</p>
 </header>
 
 <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
 
-<aside id="sidebar" class="sidebar">
+<aside id="sidebar" class="sidebar" aria-hidden="true" inert>
   <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">✈️</span><span class="aligned-label"> Trip Tools</span></h2>
   <button onclick="showPage('home')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🏠</span><span class="aligned-label"> Home / My Trips</span></button><button onclick="showPage('dashboard')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Selected Trip Details</span></button><button onclick="showPage('planners')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🗂️</span><span class="aligned-label"> My Vacation Planners</span></button><button onclick="showPage('history')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></button><button onclick="showPage('profile')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></button><button onclick="location.href='wallet.html'" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Digital Travel Wallet</span></button>
   <button onclick="showPage('checklist')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> Travel Checklist</span></button>
@@ -381,12 +430,13 @@ body.countdown-fullscreen-open{overflow:hidden}
   <button onclick="openShare()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📤</span><span class="aligned-label"> Share & Export</span></button>
   <button class="close-button aligned-action" onclick="closeSidebar()"><span class="aligned-icon" aria-hidden="true">✕</span><span class="aligned-label"> Close Menu</span></button>
 <button onclick="showPage('currency')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💱</span><span class="aligned-label"> Currency Converter</span></button>
+<button onclick="showPage('dataTools')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💾</span><span class="aligned-label"> Backup &amp; Calendar</span></button>
 </aside>
 
 <main>
 <nav class="row no-print" aria-label="Page navigation"><button id="navBack" class="secondary aligned-action" onclick="travelNavigate(-1)"><span class="aligned-icon" aria-hidden="true">←</span><span class="aligned-label"> Back</span></button><button id="navForward" class="secondary" onclick="travelNavigate(1)">Forward →</button><button class="secondary aligned-action" type="button" onclick="travelReset()"><span class="aligned-icon" aria-hidden="true">↻</span><span class="aligned-label"> Reset navigation</span></button></nav>
 
-<section id="home" class="page active"><div class="card home-action-card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">✈️</span><span class="aligned-label"> Travel Helper</span></h2><p>Where are you going next?</p><button type="button" onclick="newTrip()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> New Trip</span></button><button type="button" class="secondary aligned-action" onclick="location.href='wallet.html'"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Digital Travel Wallet</span></button></div><div class="card"><div class="row aligned-card-heading"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> My Upcoming &amp; Current Trips</span></h2><button type="button" class="danger aligned-action" onclick="deleteAllVacations(false)"><span class="aligned-icon" aria-hidden="true">🗑️</span><span class="aligned-label"> Delete All</span></button></div><p class="small">Swipe left on a trip to reveal Delete.</p><div id="homeTripList"></div></div><div class="card home-action-card"><button type="button" onclick="showPage('history')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></button><button type="button" class="secondary aligned-action" onclick="showPage('profile')"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></button></div></section><section id="dashboard" class="page"><div class="card no-print"><button type="button" class="secondary aligned-action" onclick="showPage('home')"><span class="aligned-icon" aria-hidden="true">←</span><span class="aligned-label"> All Trips</span></button><h2 id="selectedTripHeading">Selected Trip</h2><div id="frontBookingNumbers" class="front-booking-numbers"></div></div><div class="card no-print" id="smartScan"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📷</span><span class="aligned-label"> Smart Ticket Scanner · v8</span></h2><p class="small">Scan a ticket or upload a screenshot or PDF. Booking and ticket numbers are automatically applied to the selected trip when recognized. Review the extracted details and correct any errors. Recognition runs in your browser; libraries download from external CDNs. Saved details are not encrypted.</p><label for="scanCamera">Take a photo</label><input id="scanCamera" type="file" accept="image/*" capture="environment" onchange="scanTravelTicket(this)"><label for="scanFile">Upload ticket or PDF</label><input id="scanFile" type="file" accept="image/*,application/pdf" onchange="scanTravelTicket(this)"><p id="scanStatus" role="status"></p><details id="scanReview"><summary>Review / enter ticket details</summary><label for="scanTitle">Reservation name</label><input id="scanTitle" type="text" ><label for="scanProvider">Provider</label><input id="scanProvider" type="text" ><label for="scanRef">Confirmation number</label><input id="scanRef" type="text" ><label for="scanTicket">Ticket number</label><input id="scanTicket" type="text" ><label for="scanSeat">Seat</label><input id="scanSeat" type="text" ><label for="scanFlight">Flight / train number</label><input id="scanFlight" type="text" ><label for="scanDate">Date</label><input id="scanDate" type="date" ><label for="scanTime">Time</label><input id="scanTime" type="time" ><label for="scanLocation">Location</label><input id="scanLocation" type="text" ><label for="scanCost">Cost in USD (optional)</label><input id="scanCost" type="number" min="0" step=".01"><label><input type="checkbox" id="scanDeparture"> Use this date/time for vacation countdown</label><label><input type="checkbox" id="scanReminder"> Add reminder at ticket date/time</label><label><input type="checkbox" id="scanBudget"> Add cost to budget (USD)</label><button id="scanSave" onclick="saveScannedTicket()">Confirm &amp; Add to Trip</button></details></div>
+<section id="home" class="page active"><div class="card home-action-card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">✈️</span><span class="aligned-label"> Travel Helper</span></h2><p>Plan your trip and keep everything you need together.</p><div class="home-actions-grid"><button type="button" onclick="newTrip()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> New Trip</span></button><button type="button" class="secondary aligned-action" onclick="location.href='wallet.html'"><span class="aligned-icon" aria-hidden="true">💳</span><span class="aligned-label"> Digital Travel Wallet</span></button></div><div id="tripOverview" class="trip-overview" hidden></div></div><div class="card"><div class="row aligned-card-heading"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🧳</span><span class="aligned-label"> My Upcoming &amp; Current Trips</span></h2><button type="button" class="danger aligned-action" onclick="deleteAllVacations(false)"><span class="aligned-icon" aria-hidden="true">🗑️</span><span class="aligned-label"> Delete All</span></button></div><label for="plannerFind">Find an upcoming trip</label><input id="plannerFind" type="search" placeholder="Search trip name or destination" autocomplete="off" oninput="renderHomeTrips()"><p class="small">Swipe left on a trip to reveal Delete.</p><div id="homeTripList"></div></div><div class="card home-action-card"><button type="button" onclick="showPage('history')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></button><button type="button" class="secondary aligned-action" onclick="showPage('profile')"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></button><button type="button" class="secondary aligned-action" onclick="showPage('dataTools')"><span class="aligned-icon" aria-hidden="true">💾</span><span class="aligned-label"> Backup &amp; Calendar</span></button></div></section><section id="dashboard" class="page"><div class="card no-print"><button type="button" class="secondary aligned-action" onclick="showPage('home')"><span class="aligned-icon" aria-hidden="true">←</span><span class="aligned-label"> All Trips</span></button><h2 id="selectedTripHeading">Selected Trip</h2><div id="frontBookingNumbers" class="front-booking-numbers"></div></div><div class="card no-print" id="smartScan"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📷</span><span class="aligned-label"> Smart Ticket Scanner · v8</span></h2><p class="small">Scan a ticket or upload a screenshot or PDF. Booking and ticket numbers are automatically applied to the selected trip when recognized. Review the extracted details and correct any errors. Recognition runs in your browser; libraries download from external CDNs. Saved details are not encrypted.</p><label for="scanCamera">Take a photo</label><input id="scanCamera" type="file" accept="image/*" capture="environment" onchange="scanTravelTicket(this)"><label for="scanFile">Upload ticket or PDF</label><input id="scanFile" type="file" accept="image/*,application/pdf" onchange="scanTravelTicket(this)"><p id="scanStatus" role="status"></p><details id="scanReview"><summary>Review / enter ticket details</summary><label for="scanTitle">Reservation name</label><input id="scanTitle" type="text" ><label for="scanProvider">Provider</label><input id="scanProvider" type="text" ><label for="scanRef">Confirmation number</label><input id="scanRef" type="text" ><label for="scanTicket">Ticket number</label><input id="scanTicket" type="text" ><label for="scanSeat">Seat</label><input id="scanSeat" type="text" ><label for="scanFlight">Flight / train number</label><input id="scanFlight" type="text" ><label for="scanDate">Date</label><input id="scanDate" type="date" ><label for="scanTime">Time</label><input id="scanTime" type="time" ><label for="scanLocation">Location</label><input id="scanLocation" type="text" ><label for="scanCost">Cost in USD (optional)</label><input id="scanCost" type="number" min="0" step=".01"><label><input type="checkbox" id="scanDeparture"> Use this date/time for vacation countdown</label><label><input type="checkbox" id="scanReminder"> Add reminder at ticket date/time</label><label><input type="checkbox" id="scanBudget"> Add cost to budget (USD)</label><button id="scanSave" onclick="saveScannedTicket()">Confirm &amp; Add to Trip</button></details></div>
   <div class="card timer-card">
     <details class="home-subject" open><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">⏳</span><span class="aligned-label"> Vacation Countdown</span></summary>
     <details class="ticker-settings no-print"><summary class="aligned-summary"><span class="aligned-icon" aria-hidden="true">🎨</span><span class="aligned-label"> Customize ticker</span></summary><div class="ticker-options"><label>Background color<input type="color" data-ticker="bg" value="#10243b"></label><label>Accent color<input type="color" data-ticker="accent" value="#087caa"></label><label>Text color<input type="color" data-ticker="fg" value="#ffffff"></label><label>Style<select data-ticker="style"><option value="classic">Classic gradient</option><option value="solid">Solid</option><option value="outline">Outlined</option><option value="digital">Digital</option><option value="minimal">Minimal</option></select></label><label>Font<select data-ticker="font"><option value="system">Default</option><option value="mono">Monospace</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></label><label>Number size <output data-ticker-size></output><input type="range" data-ticker="size" min="16" max="56" step="1" value="31"></label></div><button type="button" class="secondary" data-ticker-reset>Reset appearance</button><p class="ticker-status" role="status"></p></details><div class="timer-grid">
@@ -527,7 +577,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     <label>Notes</label>
     <textarea id="itineraryNotes" placeholder="Confirmation numbers, directions, details..."></textarea>
     <button onclick="addItinerary()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Add Itinerary Item</span></button>
-    <h3>My Itinerary</h3>
+    <div class="row no-print"><button type="button" class="secondary" onclick="exportTripCalendar()">📅 Export to calendar</button></div><h3>My Itinerary</h3>
     <div id="itineraryList"></div>
   </div>
 </section>
@@ -665,12 +715,17 @@ body.countdown-fullscreen-open{overflow:hidden}
 <section id="currency" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">💱</span><span class="aligned-label"> Currency Converter</span></h2><p class="small">Convert between your home currency and your destination currency.</p><label for="fxAmount">Amount</label><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"><label for="fxSearch">Search country or currency</label><input id="fxSearch" type="search" placeholder="Mexico, Euro, JPY..."><label for="fxFrom">From (home currency)</label><select id="fxFrom"></select><button id="fxSwap" class="secondary aligned-action" type="button"><span class="aligned-icon" aria-hidden="true">⇅</span><span class="aligned-label"> Reverse currencies</span></button><label for="fxTo">To (destination currency)</label><select id="fxTo"></select><div class="notice" aria-live="polite"><strong id="fxResult" style="font-size:26px;overflow-wrap:anywhere">—</strong><p id="fxRate"></p><p id="fxStatus" class="small"></p></div><button id="fxRefresh" type="button">Refresh exchange rates</button><p class="small">Indicative rates from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>. Banks and cash exchanges may charge fees. Budget tracker remains in USD.</p></div></section>
 <section id="planners" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🗂️</span><span class="aligned-label"> My Vacation Planners</span></h2><p>Plan multiple vacations independently. Each planner keeps its own dates, budget, checklist, tickets and itinerary.</p><button onclick="newTrip()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">+</span><span class="aligned-label"> Create Vacation Planner</span></button><div id="plannerList"></div></div></section>
 <section id="history" class="page"><div class="card"><div class="row"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">🌍</span><span class="aligned-label"> Vacation History</span></h2><button type="button" class="danger aligned-action" onclick="deleteAllVacations(true)"><span class="aligned-icon" aria-hidden="true">🗑️</span><span class="aligned-label"> Delete All</span></button></div><p class="small">Swipe left on a vacation to reveal Delete.</p><p>Saved planners automatically appear here. Upcoming, ongoing and past vacations are labeled separately. Confirm completed travel when appropriate.</p><div id="historyStats" class="notice"></div><label for="historySearch">Search vacations</label><input id="historySearch" type="search" placeholder="Destination, trip name or year" oninput="renderVacationLibrary()"><div id="historyList"></div><h3>Past dates — confirm travel</h3><div id="pastTripList"></div></div></section>
-<section id="profile" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></h2><img id="profilePhotoPreview" hidden alt="Profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%"><label for="profilePhoto">Profile photo</label><input id="profilePhoto" type="file" accept="image/*"><button class="secondary" onclick="removeProfilePhoto()">Remove photo</button><label for="profileName">Display name</label><input id="profileName" maxlength="100" autocomplete="name"><label for="profileHome">Home city / country</label><input id="profileHome" maxlength="120"><label for="profileBio">About me / travel interests</label><textarea id="profileBio" maxlength="1000"></textarea><label for="profileFavorite">Favorite destination</label><input id="profileFavorite" maxlength="120"><button onclick="saveTravelerProfile()">Save Profile</button><p id="profileStatus" role="status"></p><p class="small">This is a personal profile on this device, not an online account. No password or cloud sync is provided.</p></div></section></main>
+<section id="profile" class="page"><div class="card"><h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">👤</span><span class="aligned-label"> My Profile</span></h2><img id="profilePhotoPreview" hidden alt="Profile photo" style="width:100px;height:100px;object-fit:cover;border-radius:50%"><label for="profilePhoto">Profile photo</label><input id="profilePhoto" type="file" accept="image/*"><button class="secondary" onclick="removeProfilePhoto()">Remove photo</button><label for="profileName">Display name</label><input id="profileName" maxlength="100" autocomplete="name"><label for="profileHome">Home city / country</label><input id="profileHome" maxlength="120"><label for="profileBio">About me / travel interests</label><textarea id="profileBio" maxlength="1000"></textarea><label for="profileFavorite">Favorite destination</label><input id="profileFavorite" maxlength="120"><button onclick="saveTravelerProfile()">Save Profile</button><p id="profileStatus" role="status"></p><p class="small">This is a personal profile on this device, not an online account. No password or cloud sync is provided.</p></div></section><section id="dataTools" class="page"><div class="card"><h2>💾 Backup &amp; Calendar</h2>
+<p>Keep your travel plans safe and move your schedule to your calendar.</p>
+<div class="backup-callout"><h3>Export a planner backup</h3><p>Download a JSON copy of your trips, dates, bookings, checklists, budgets and reminders. It includes private trip details; keep the file somewhere safe. Wallet files, passport data and profile photos are not included.</p><div class="backup-actions"><button type="button" onclick="exportPlannerBackup(false)">💾 Back up all trips</button><button type="button" class="secondary" onclick="exportPlannerBackup(true)">🧳 Back up selected trip</button></div></div>
+<div class="backup-callout"><h3>Restore or import a backup</h3><p>Select a Travel Helper backup to preview its trips. Matching trips are skipped; changed versions are imported as separate copies. Existing trips are never overwritten.</p><label for="backupFile">Choose a backup file (.json)</label><input id="backupFile" type="file" accept=".json,application/json"><button type="button" class="secondary" onclick="prepareRecovery()">Recover previous local save</button><p id="recoveryInfo" class="small"></p><div id="backupPreview" class="notice" hidden></div><div class="backup-actions"><button id="backupApply" type="button" onclick="applyPlannerBackup()" hidden>Import selected backup</button><button id="backupCancel" type="button" class="secondary" onclick="cancelPlannerBackup()" hidden>Cancel import</button></div><p id="backupStatus" role="status" class="small"></p></div>
+<div class="backup-callout"><h3>Export selected trip to calendar</h3><p id="calendarTripName" class="small"></p><p>Includes dated departure, return, itinerary, excursions, reservations and open reminders. Times are treated as local calendar times. Private notes and booking numbers are excluded.</p><button type="button" onclick="exportTripCalendar()">📅 Download calendar (.ics)</button><p class="small">Open the file to import it into your phone's calendar. This does not automatically sync or create events on your account.</p><p id="calendarStatus" role="status" class="small"></p></div>
+<p class="small">Backups are local only. Download a copy to Files or another location regularly; clearing browser data can remove both the planner and its local recovery copy.</p></div></section></main><section id="printTripSheet" aria-hidden="true"><pre id="printTripText"></pre></section><dialog id="tripCreateDialog" aria-labelledby="tripCreateTitle"><form id="tripCreateForm"><h2 id="tripCreateTitle">Create a new trip</h2><p class="small">Start with a name. You can fill in the rest now or edit it later.</p><label for="newTripName">Trip name</label><input id="newTripName" required maxlength="120" placeholder="My Caribbean cruise"><label for="newTripType">Trip type (optional)</label><select id="newTripType"><option value="">Choose trip type</option><option>Cruise</option><option>Beach Vacation</option><option>International Travel</option><option>Road Trip</option><option>City Break</option><option>Camping</option><option>Family Vacation</option><option>Other</option></select><label for="newTripDestination">Destination (optional)</label><input id="newTripDestination" maxlength="200" placeholder="Bahamas, Paris, Miami…"><div class="create-dates"><div><label for="newTripDeparture">Departure date</label><input id="newTripDeparture" type="date"></div><div><label for="newTripReturn">Return date</label><input id="newTripReturn" type="date"></div></div><p id="tripCreateError" class="error" role="status"></p><div class="create-actions"><button type="button" class="secondary" onclick="document.getElementById('tripCreateDialog').close()">Cancel</button><button type="submit">Create trip</button></div></form></dialog>
 
 <div id="shareMenu" class="share-menu" onclick="if(event.target===this)closeShare()">
   <div class="share-box">
     <h2 class="aligned-heading"><span class="aligned-icon" aria-hidden="true">📤</span><span class="aligned-label"> Share & Export</span></h2>
-    <button onclick="shareNative()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📱</span><span class="aligned-label"> Share Using Phone</span></button>
+    <p class="small">Share the short trip overview without booking numbers, notes or budgets, or export your full trip details below.</p><button type="button" onclick="sharePublicOverview()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🧭</span><span class="aligned-label"> Share trip overview</span></button><button onclick="shareNative()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📱</span><span class="aligned-label"> Share Using Phone</span></button>
     <button onclick="downloadPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📁</span><span class="aligned-label"> Save to Files</span></button>
     <button onclick="saveImage()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🖼️</span><span class="aligned-label"> Save Summary Image</span></button>
     <button onclick="emailPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">✉️</span><span class="aligned-label"> Email Trip</span></button>
@@ -678,7 +733,7 @@ body.countdown-fullscreen-open{overflow:hidden}
     <button onclick="shareFacebook()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📘</span><span class="aligned-label"> Share on Facebook</span></button>
     <button onclick="shareInstagram()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">📸</span><span class="aligned-label"> Share to Instagram</span></button>
     <button onclick="printPlan()" class="aligned-action"><span class="aligned-icon" aria-hidden="true">🖨️</span><span class="aligned-label"> Print Trip</span></button>
-    <button class="secondary aligned-action" onclick="closeShare()"><span class="aligned-icon" aria-hidden="true">✕</span><span class="aligned-label"> Close</span></button>
+    <button type="button" onclick="closeShare();showPage('dataTools')" class="aligned-action"><span class="aligned-icon" aria-hidden="true">💾</span><span class="aligned-label"> Backup &amp; Calendar</span></button><button class="secondary aligned-action" onclick="closeShare()"><span class="aligned-icon" aria-hidden="true">✕</span><span class="aligned-label"> Close</span></button>
   </div>
 </div>
 
@@ -687,6 +742,8 @@ body.countdown-fullscreen-open{overflow:hidden}
 
 const STORAGE="travelHelperTripsV1";
 const CURRENT_KEY="travelHelperCurrentTripV1";
+const RECOVERY_KEY="travelHelperRecoveryV1",LAST_SAVE_KEY="travelHelperLastSaveV1";
+let pendingPlannerBackup=null,plannerStorageError=false;
 let trips=[];
 let currentId=null;
 let alertPlayedFor="";
@@ -741,12 +798,18 @@ function normalizeTrip(t){
 }
 
 function save(){
+  let old=null,next;
   try{
-    localStorage.setItem(STORAGE,JSON.stringify(trips));
+    next=JSON.stringify(trips);old=localStorage.getItem(STORAGE);
+    localStorage.setItem(STORAGE,next);
+    plannerStorageError=false;
+  }catch(e){plannerStorageError=true;refreshStorageStatus();alert("Your browser could not save the trip. Check available storage. Your last saved information is unchanged.");return false;}
+  try{
     localStorage.setItem(CURRENT_KEY,String(currentId||""));
-  }catch(e){
-    alert("Your browser could not save the trip. Check available storage.");
-  }
+    if(old&&old!==next&&old.length<=2000000){const parsed=JSON.parse(old);if(Array.isArray(parsed)&&parsed.length)localStorage.setItem(RECOVERY_KEY,JSON.stringify({format:"travel-helper-planner",version:1,createdAt:new Date().toISOString(),trips:parsed}));}
+  }catch{}
+  try{localStorage.setItem(LAST_SAVE_KEY,new Date().toISOString());}catch{}
+  refreshStorageStatus();renderHomeOverview();return true;
 }
 
 function currentTrip(){
@@ -782,11 +845,14 @@ function init(){
 }
 
 function openSidebar(){
+  $("sidebar").inert=false;$("sidebar").setAttribute("aria-hidden","false");$("menuToggle").setAttribute("aria-expanded","true");
   $("sidebar").classList.add("open");
   $("overlay").classList.add("open");
+  $("sidebar").querySelector("button")?.focus({preventScroll:true});
 }
 function closeSidebar(){
-  $("sidebar").classList.remove("open");
+  if($("sidebar").contains(document.activeElement))$("menuToggle").focus({preventScroll:true});
+  $("sidebar").classList.remove("open");$("sidebar").inert=true;$("sidebar").setAttribute("aria-hidden","true");$("menuToggle").setAttribute("aria-expanded","false");
   $("overlay").classList.remove("open");
 }
 let travelHistory=["home"],travelPosition=0;
@@ -798,6 +864,7 @@ function showPage(id,record=true){
   if(!target||!target.classList.contains("page"))return;
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   target.classList.add("active");
+  updateSelectedNavigation(id);if(id==="dataTools")refreshDataTools();
   if(["checklist","budget","tracker"].includes(id))$(id+"Overview").open=true;
   if(record&&travelHistory[travelPosition]!==id){travelHistory=travelHistory.slice(0,travelPosition+1);travelHistory.push(id);travelPosition++;}updateTravelNav();
   closeSidebar();
@@ -822,16 +889,16 @@ function selectTrip(){
 }
 
 function newTrip(){
-  const name=prompt("Name your new trip:","My Vacation");
-  if(name===null)return;
-  const t=freshTrip(name.trim()||"My Vacation");
-  trips.push(t);
-  currentId=t.id;
-  save();
-  renderAll();
-  showPage("dashboard");
+  const dialog=$("tripCreateDialog");$("tripCreateForm").reset();$("tripCreateError").textContent="";$("newTripReturn").min="";
+  if(typeof dialog.showModal==="function"){dialog.showModal();$("newTripName").focus();return;}
+  const name=prompt("Name your new trip:","My Vacation");if(name!==null)createPlanner({name:name.trim()||"My Vacation"});
 }
-
+function createPlanner(details){
+ const t={...freshTrip(details.name),...details};const previous=trips,prevId=currentId;
+ trips=[...trips,t];currentId=t.id;
+ if(!save()){trips=previous;currentId=prevId;return false;}
+ if($("tripCreateDialog").open)$("tripCreateDialog").close();renderAll();showPage("dashboard");return true;
+}
 function renameTrip(){
   const t=ensureTrip();
   if(!t)return;
@@ -877,6 +944,7 @@ function saveHomeTravelInfo(){
 function saveTripDetails(){
   const t=ensureTrip();
   if(!t)return;
+  if($("returnDate").value&&$("departure").value&&$("returnDate").value<$("departure").value){alert("Your return date cannot be before your departure date.");return;}
   t.type=$("tripType").value;
   t.destination=$("destination").value.trim();
   for(const key of ["hotelName","roomNumber","hotelPhone","suiteNumber","ticketNumber","bookingReference","seatNumber","flightNumber"]) t[key]=$(key).value.trim();
@@ -1298,7 +1366,7 @@ function renderAll(){
   renderExcursions();
   renderReminders();
   renderBookings();
-  updateCountdown();
+  updateCountdown();refreshDataTools();refreshStorageStatus();
 }
 
 function openShare(){
@@ -1425,8 +1493,10 @@ function textPlan(){
 }
 
 function printPlan(){
-  closeShare();
-  window.print();
+ closeShare();$("printTripText").textContent=planText();
+ document.body.classList.add("print-trip-mode");$("printTripSheet").setAttribute("aria-hidden","false");
+ const clear=()=>{document.body.classList.remove("print-trip-mode");$("printTripText").textContent="";$("printTripSheet").setAttribute("aria-hidden","true");};
+ window.addEventListener("afterprint",clear,{once:true});try{window.print();}catch{clear();}
 }
 
 function shareFacebook(){
@@ -1438,8 +1508,8 @@ function shareFacebook(){
 
 async function shareInstagram(){
   closeShare();
-  alert("Instagram does not allow websites to directly publish a text trip plan. Use the phone's Share option or save a summary image and share it through Instagram.");
-  await shareNative();
+  alert("Instagram does not allow websites to directly publish a text trip plan. Use the phone's Share option for a private-detail-free overview or share a saved image through Instagram.");
+  await sharePublicOverview();
 }
 
 function saveImage(){
@@ -1744,12 +1814,149 @@ function deleteVacationHistory(id){const t=trips.find(x=>x.id===id);if(!t)return
 function deleteAllVacations(history){const ids=history?trips.filter(t=>t.completedAt||t.destination||t.departure||t.returnDate||t.name!=="My First Trip").map(t=>t.id):homeVacationItems().map(t=>t.id);if(!ids.length)return alert("No vacations to delete.");if(!confirm("Permanently delete all "+ids.length+" vacations in this list, including their saved planner information? This cannot be undone."))return;trips=trips.filter(t=>!ids.includes(t.id));if(!trips.length)trips=[freshTrip("My First Trip")];if(!trips.some(t=>t.id===currentId)){currentId=trips[0].id;alertPlayedFor="";}save();renderAll();}
 function swipeVacation(node,id){const wrap=document.createElement("div");wrap.className="vacation-swipe";wrap.dataset.layoutTrip=String(id);const del=document.createElement("button");del.type="button";del.className="danger vacation-swipe-delete";del.textContent="Delete";del.onclick=()=>deleteVacationHistory(id);const front=document.createElement("div");front.className="vacation-swipe-front";front.append(node);wrap.append(del,front);let x=0,y=0,drag=false,open=false;function reveal(v){open=v;wrap.classList.toggle("revealed",v);del.tabIndex=v?0:-1;del.setAttribute("aria-hidden",String(!v));}reveal(false);front.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;drag=false;},{passive:true});front.addEventListener("touchmove",e=>{const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.4){drag=true;reveal(dx<0);}}, {passive:true});front.addEventListener("click",e=>{if(drag||open){e.preventDefault();e.stopImmediatePropagation();drag=false;reveal(false);}},true);const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary vacation-swipe-toggle";toggle.textContent="⋯";toggle.setAttribute("aria-label","Show delete option");toggle.onclick=()=>reveal(!open);wrap.append(toggle);return wrap;}
 function homeVacationItems(){const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");return trips.filter(t=>!t.completedAt&&(!t.returnDate||t.returnDate>=today)&&(t.name!=="My First Trip"||t.destination||t.departure||t.type));}
-function renderHomeTrips(){const box=$("homeTripList");box.replaceChildren();const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");const items=trips.filter(t=>!t.completedAt&&(!t.returnDate||t.returnDate>=today)&&(t.name!=="My First Trip"||t.destination||t.departure||t.type)).sort((a,b)=>(a.departure||"9999").localeCompare(b.departure||"9999"));if(!items.length){box.textContent="No current trips yet. Tap New Trip to start planning.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="home-trip-choice";const title=document.createElement("strong");title.textContent=t.name;const detail=document.createElement("span");detail.textContent=[t.type||"Trip type not set",t.destination||"Destination not set"].join(" · ");const date=document.createElement("span");date.textContent=t.departure?(t.departure+(t.returnDate?" — "+t.returnDate:"")):"Dates not set";b.append(title,detail,date);for(const [label,value] of bookingNumberLines(t)){const line=document.createElement("span");line.className="home-booking-number";line.textContent=label+": "+value;b.append(line);}b.onclick=()=>openVacationPlanner(t.id);box.append(swipeVacation(b,t.id));}}
+function renderHomeTrips(){renderHomeOverview();const box=$("homeTripList");box.replaceChildren();const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");const all=homeVacationItems().sort((a,b)=>(a.departure||"9999").localeCompare(b.departure||"9999"));const q=$("plannerFind").value.trim().toLowerCase();const items=all.filter(t=>[t.name,t.destination,t.type,t.departure,t.returnDate].join(" ").toLowerCase().includes(q));if(!items.length){box.textContent=all.length?"No matching trips. Try another search.":"No current trips yet. Tap New Trip to start planning.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="home-trip-choice";const title=document.createElement("strong");title.textContent=t.name;const detail=document.createElement("span");detail.textContent=[t.type||"Trip type not set",t.destination||"Destination not set"].join(" · ");const date=document.createElement("span");date.textContent=t.departure?(t.departure+(t.returnDate?" — "+t.returnDate:"")):"Dates not set";b.append(title,detail,date);for(const [label,value] of bookingNumberLines(t)){const line=document.createElement("span");line.className="home-booking-number";line.textContent=label+": "+value;b.append(line);}b.onclick=()=>openVacationPlanner(t.id);box.append(swipeVacation(b,t.id));}}
 function renderVacationLibrary(){renderHomeTrips();const today=new Date();const localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");const completed=trips.filter(t=>t.completedAt).sort((a,b)=>String(b.returnDate||b.completedAt).localeCompare(String(a.returnDate||a.completedAt)));const active=trips.filter(t=>!t.completedAt);const past=active.filter(t=>t.returnDate&&t.returnDate<localDay);const recorded=trips.filter(t=>t.completedAt||t.destination||t.departure||t.returnDate||t.name!=="My First Trip").sort((a,b)=>String(b.departure||b.returnDate||b.completedAt||"").localeCompare(String(a.departure||a.returnDate||a.completedAt||"")));const q=$("historySearch").value.trim().toLowerCase();const match=t=>[t.name,t.destination,t.departure,t.returnDate].join(" ").toLowerCase().includes(q);$("historyStats").textContent=recorded.length+" saved planners · "+completed.length+" completed vacation"+(completed.length===1?"":"s")+" · "+new Set(completed.map(t=>t.destination.trim().toLowerCase()).filter(Boolean)).size+" unique destinations";
 function fill(id,items,empty){const box=$(id);box.replaceChildren();if(!items.length){box.textContent=empty;return;}for(const t of items){const card=document.createElement("div");card.className="entry";const h=document.createElement("strong");h.textContent=t.name+(t.id===currentId?" · Selected":"");const status=document.createElement("p");status.textContent=t.completedAt?"Completed":t.returnDate&&t.returnDate<localDay?"Past — not confirmed":t.departure&&t.departure>localDay?"Upcoming":t.departure&&t.returnDate&&t.departure<=localDay&&t.returnDate>=localDay?"In progress":"Planning";card.append(h,status);for(const line of [t.destination||"Destination not set",(t.departure||"No departure date")+" — "+(t.returnDate||"No return date"),"Spent: "+money(t.expenses.reduce((sum,e)=>sum+(Number(e.amount)||0),0))]){const p=document.createElement("p");p.textContent=line;card.append(p);}const row=document.createElement("div");row.className="row";for(const [label,fn] of [["Edit / Open Planner",()=>openVacationPlanner(t.id)],[t.completedAt?"Move back to planners":"Mark Completed",()=>completeVacation(t.id,!t.completedAt)],["Delete",()=>deleteVacationHistory(t.id)]]){const b=document.createElement("button");b.textContent=label;if(label==="Delete")b.className="danger";b.onclick=fn;row.append(b);}card.append(row);box.append(swipeVacation(card,t.id));}}
 fill("plannerList",active,"No active planners. Create a new vacation planner.");fill("historyList",recorded.filter(match),"No matching saved vacations.");$("pastTripList").hidden=true;$("pastTripList").previousElementSibling.hidden=true;}
+
+function localDateString(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
+function refreshStorageStatus(){
+ const node=$("storageStatus");if(!node)return;
+ if(plannerStorageError){node.textContent="Save failed — check available browser storage";return;}
+ let timestamp="";try{timestamp=localStorage.getItem(LAST_SAVE_KEY)||"";}catch{}
+ const date=timestamp?new Date(timestamp):null;
+ const last=date&&!Number.isNaN(date.getTime())?" · Updated "+(localDateString(date)===localDateString()?date.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):date.toLocaleDateString()):"";
+ node.textContent=(navigator.onLine?"Online":"Offline")+" · Trips stored on this device"+last;
+}
+function updateSelectedNavigation(id){
+ for(const b of document.querySelectorAll("#sidebar button[onclick]")){if(b.getAttribute("onclick")==="showPage('"+id+"')")b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
+}
+function overviewEl(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function renderHomeOverview(){
+ const box=$("tripOverview");if(!box)return;
+ const list=homeVacationItems().sort((a,b)=>(a.departure||"9999").localeCompare(b.departure||"9999"));
+ const t=list.find(t=>t.id===currentId)||list[0];box.replaceChildren();box.hidden=!t;if(!t)return;
+ const today=localDateString(),d=departureDate(t);
+ const days=d?Math.round((new Date(t.departure+"T12:00:00")-new Date(today+"T12:00:00"))/86400000):null;
+ const state=days===null?"Planning":days>0?days+" day"+(days===1?"":"s")+" until departure":days===0?"Departure today":"Trip underway / departure passed";
+ box.append(overviewEl("p","Continue planning","overview-caption"),overviewEl("h3",t.name),overviewEl("p",[t.destination||"Destination not set",state].join(" · "),"trip-meta"));
+ const selected=t.checklist.filter(x=>x.done),packed=selected.filter(x=>x.packed).length;
+ const spent=t.expenses.reduce((a,x)=>a+(Number(x.amount)||0),0),remaining=(Number(t.budget)||0)-spent;
+ const tiles=overviewEl("div",undefined,"overview-tiles");
+ for(const [label,value,over] of [["Packing",t.packingSubmitted?packed+" / "+selected.length:selected.length+" selected",false],["Budget",t.budget?money(remaining)+" left":money(spent)+" spent",t.budget>0&&remaining<0],["Bookings",String(t.bookings.length),false]]){
+  const tile=overviewEl("div",undefined,"overview-tile"+(over?" overdue":""));tile.append(overviewEl("span",label),overviewEl("strong",value));tiles.append(tile);
+ }
+ box.append(tiles);
+ const events=calendarEvents(t).filter(e=>e.date>=today).sort((a,b)=>(a.date+" "+a.time).localeCompare(b.date+" "+b.time));
+ const next=events[0];box.append(overviewEl("div",next?"Next: "+next.title+" · "+next.date+(next.time?" "+next.time:""):"No upcoming dated activities. Add your itinerary when ready.","overview-next"));
+ const actions=overviewEl("div",undefined,"overview-actions"),open=overviewEl("button","Open trip"),schedule=overviewEl("button","View itinerary","secondary");
+ open.type=schedule.type="button";open.onclick=()=>openVacationPlanner(t.id);schedule.onclick=()=>{if(currentId!==t.id){currentId=t.id;save();renderAll();}showPage("itinerary");};actions.append(open,schedule);box.append(actions);
+}
+function backupEnvelope(items){return {format:"travel-helper-planner",version:1,createdAt:new Date().toISOString(),trips:items};}
+function exportPlannerBackup(selectedOnly){
+ const items=selectedOnly?(currentTrip()?[currentTrip()]:[]):trips;if(!items.length){$("backupStatus").textContent="No trips to back up.";return;}
+ if(!confirm("Download an unencrypted planner backup containing your private trip details and booking numbers? Keep this file in a trusted location. Passport Vault and wallet documents will not be included."))return;
+ try{const blob=new Blob([JSON.stringify(backupEnvelope(items))],{type:"application/json"});downloadBlob(blob,"Travel-Helper-"+(selectedOnly?"trip":"all-trips")+"-"+localDateString()+".json");$("backupStatus").textContent="Backup download requested. Check Files or your browser's Downloads.";}catch{$("backupStatus").textContent="Could not prepare a backup. Please try again.";}
+}
+function isPlainRecord(v){return v!==null&&typeof v==="object"&&!Array.isArray(v);}
+function safeBackupText(v,fallback=""){if(v===undefined||v===null)return fallback;if(typeof v!=="string"||v.length>100000)throw Error("Invalid text field");return v;}
+function safeBackupNumber(v){if(v===undefined||v===null||v==="")return 0;const n=typeof v==="number"?v:Number(v);if(!Number.isFinite(n)||Math.abs(n)>1e12)throw Error("Invalid number");return n;}
+function safeBackupId(v){return typeof v==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(v)?v:uid();}
+function validTripDate(v){if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function validTripTime(v){return typeof v==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);}
+function normalizeBackupTrip(raw){
+ if(!isPlainRecord(raw))throw Error("Invalid trip");
+ const result=freshTrip();result.id=safeBackupId(raw.id);
+ for(const k of ["name","type","destination","hotelName","roomNumber","hotelPhone","suiteNumber","ticketNumber","bookingReference","seatNumber","flightNumber","departure","departureTime","returnDate","completedAt"])result[k]=safeBackupText(raw[k],k==="name"?"My Vacation":"");
+ result.name=result.name.trim()||"My Vacation";
+ for(const k of ["departure","returnDate"])if(result[k]&&!validTripDate(result[k]))throw Error("Invalid trip date");
+ if(result.departureTime&&!validTripTime(result.departureTime))throw Error("Invalid departure time");
+ if(result.departure&&result.returnDate&&result.returnDate<result.departure)throw Error("Return date is before departure");
+ result.budget=safeBackupNumber(raw.budget);result.budgetAlert=safeBackupNumber(raw.budgetAlert);result.packingSubmitted=raw.packingSubmitted===true;
+ const specs={
+  checklist:{texts:["name","category"],flags:["done","packed"]},
+  expenses:{texts:["name","category","date"],nums:["amount"]},
+  itinerary:{texts:["title","date","time","location","notes"]},
+  excursions:{texts:["name","date","time","location","link","notes"],nums:["cost"]},
+  reminders:{texts:["name","date","time"],flags:["done"]},
+  bookings:{texts:["name","provider","confirmation","ticketNumber","date","time","notes"],flags:["scanned"]}
+ };
+ for(const [k,spec] of Object.entries(specs)){
+  const a=raw[k]??[];if(!Array.isArray(a)||a.length>5000)throw Error("Invalid "+k+" list");
+  const used=new Set();result[k]=a.map(x=>{if(!isPlainRecord(x))throw Error("Invalid "+k+" item");let id=safeBackupId(x.id);while(used.has(id))id=uid();used.add(id);
+   const v={id};for(const field of spec.texts||[])v[field]=safeBackupText(x[field]);for(const field of spec.nums||[])v[field]=safeBackupNumber(x[field]);for(const field of spec.flags||[])v[field]=x[field]===true;
+   if(k!=="expenses"&&v.date&&!validTripDate(v.date))throw Error("Invalid item date");if(v.time&&!validTripTime(v.time))throw Error("Invalid item time");return v;
+  });
+ }
+ return result;
+}
+function parsePlannerBackup(raw){if(!isPlainRecord(raw)||raw.format!=="travel-helper-planner"||raw.version!==1||!Array.isArray(raw.trips)||!raw.trips.length||raw.trips.length>500)throw Error("Choose a valid Travel Helper planner backup.");return raw.trips.map(normalizeBackupTrip);}
+function comparableTrip(t){try{const n=normalizeBackupTrip(t);delete n.id;n.name=n.name.replace(/ \(restored copy\)$/,"");return JSON.stringify(n);}catch{return null;}}
+function mergePlannerBackup(existing, incoming){
+ const merged=existing.slice(),knownIds=new Set(existing.map(t=>t.id)),signatures=new Set(existing.map(comparableTrip).filter(Boolean));let added=0,skipped=0,copies=0;
+ for(const trip of incoming){const signature=comparableTrip(trip);if(signature&&signatures.has(signature)){skipped++;continue;}
+  const next={...trip};if(knownIds.has(next.id)){do next.id=uid();while(knownIds.has(next.id));next.name=next.name+" (restored copy)";copies++;}
+  knownIds.add(next.id);if(signature)signatures.add(signature);merged.push(next);added++;
+ }return {merged,added,skipped,copies};
+}
+let backupRequest=0;
+function cancelPlannerBackup(clearMessage=true){backupRequest++;pendingPlannerBackup=null;$("backupFile").value="";$("backupPreview").hidden=true;$("backupApply").hidden=true;$("backupCancel").hidden=true;if(clearMessage)$("backupStatus").textContent="";}
+function previewPlannerBackup(raw,source){const items=parsePlannerBackup(raw);const summary=mergePlannerBackup(trips,items);pendingPlannerBackup=items;
+ $("backupPreview").replaceChildren(overviewEl("strong",source+" · "+items.length+" trip(s)"),overviewEl("p",summary.added+" new trip(s) · "+summary.skipped+" matching skipped · "+summary.copies+" changed version(s) recovered as copies"),overviewEl("p",items.slice(0,8).map(t=>t.name).join(" · ")+(items.length>8?" and more":"")));
+ $("backupPreview").hidden=false;$("backupApply").hidden=summary.added===0;$("backupCancel").hidden=false;$("backupStatus").textContent=summary.added?"Review the preview, then choose Import selected backup.":"Everything in this backup is already present.";
+}
+async function readPlannerBackup(file){
+ const token=++backupRequest;pendingPlannerBackup=null;$("backupPreview").hidden=true;$("backupApply").hidden=true;$("backupCancel").hidden=true;
+ if(!file)return;if(file.size>10*1024*1024){$("backupStatus").textContent="Choose a backup under 10 MB.";return;}
+ $("backupStatus").textContent="Checking backup…";try{const raw=JSON.parse(await file.text());if(token!==backupRequest)return;previewPlannerBackup(raw,"Backup file");}catch(e){if(token===backupRequest)$("backupStatus").textContent="Unable to import: "+(e instanceof SyntaxError?"This is not a valid JSON backup.":e.message);}
+}
+function prepareRecovery(){cancelPlannerBackup();try{const raw=localStorage.getItem(RECOVERY_KEY);if(!raw){$("backupStatus").textContent="No previous local save is available yet.";return;}previewPlannerBackup(JSON.parse(raw),"Previous local save");}catch(e){$("backupStatus").textContent="Previous local save could not be read.";}}
+function applyPlannerBackup(){if(!pendingPlannerBackup)return;const result=mergePlannerBackup(trips,pendingPlannerBackup);if(!result.added){cancelPlannerBackup();$("backupStatus").textContent="No new trips to import.";return;}
+ const previous=trips,previousId=currentId;trips=result.merged;
+ if(!trips.some(t=>t.id===currentId))currentId=trips[0].id;
+ if(!save()){trips=previous;currentId=previousId;$("backupStatus").textContent="Import did not save. Existing trips were not replaced.";return;}
+ cancelPlannerBackup(false);renderAll();$("backupStatus").textContent=result.added+" trip(s) imported. Your existing trips are unchanged.";
+}
+function refreshDataTools(){
+ if(!$("recoveryInfo"))return;const t=currentTrip();$("calendarTripName").textContent=t?"Selected: "+t.name:"Select a trip first.";
+ try{const raw=localStorage.getItem(RECOVERY_KEY),date=raw?new Date(JSON.parse(raw).createdAt):null;$("recoveryInfo").textContent=date&&!Number.isNaN(date.getTime())?"Previous local save available: "+date.toLocaleString():"A recovery copy is kept when a previously saved trip list changes, when storage space allows.";}catch{$("recoveryInfo").textContent="Local recovery copy unavailable.";}
+}
+function calendarEvents(t){
+ const out=[];const add=(id,title,date,time,location)=>{if(!validTripDate(date))return;out.push({id:String(id),title:String(title||"Travel activity"),date,time:validTripTime(time)?time:"",location:String(location||"")});};
+ add("departure","Depart: "+t.name,t.departure,t.departureTime,t.destination);
+ add("return","Return: "+t.name,t.returnDate,"","");
+ for(const x of t.itinerary||[])add("itinerary-"+x.id,x.title,x.date,x.time,x.location);
+ for(const x of t.excursions||[])add("excursion-"+x.id,x.name,x.date,x.time,x.location);
+ for(const x of t.bookings||[])add("booking-"+x.id,x.name,x.date,x.time,"");
+ for(const x of t.reminders||[])if(!x.done)add("reminder-"+x.id,x.name,x.date,x.time,"");
+ return out;
+}
+function icsEscape(value){return String(value).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");}
+function icsFold(line){const encoder=new TextEncoder();let parts=[],chunk="",len=0;for(const ch of line){const n=encoder.encode(ch).length;if(len+n>75){parts.push(chunk);chunk=" ";len=1;}chunk+=ch;len+=n;}parts.push(chunk);return parts.join("\r\n");}
+function makeTripCalendar(t){
+ const events=calendarEvents(t);if(!events.length)return null;
+ const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z"),lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Travel Helper//Planner Calendar//EN","CALSCALE:GREGORIAN"];
+ for(const e of events){const id=(String(t.id)+"-"+e.id).replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,180),date=e.date.replace(/-/g,"");
+ lines.push("BEGIN:VEVENT","UID:"+id+"@travel-helper","DTSTAMP:"+stamp,e.time?"DTSTART:"+date+"T"+e.time.replace(":","")+"00":"DTSTART;VALUE=DATE:"+date,"SUMMARY:"+icsEscape(e.title));
+ if(e.location)lines.push("LOCATION:"+icsEscape(e.location));lines.push("END:VEVENT");}
+ lines.push("END:VCALENDAR");return lines.map(icsFold).join("\r\n")+"\r\n";
+}
+function exportTripCalendar(){const t=currentTrip();if(!t)return alert("Select a trip first.");const content=makeTripCalendar(t);if(!content){$("calendarStatus").textContent="Add at least one dated trip item before exporting.";if(!$("dataTools").classList.contains("active"))alert("Add at least one dated trip item before exporting.");return;}
+ downloadBlob(new Blob([content],{type:"text/calendar;charset=utf-8"}),fileName("ics"));$("calendarStatus").textContent="Calendar download requested. Open the file to import the events.";
+}
+async function sharePublicOverview(){const t=currentTrip();if(!t)return;const text=["My trip: "+t.name,t.destination&&"Destination: "+t.destination,t.type&&"Type: "+t.type,t.departure&&"Departure: "+t.departure,t.returnDate&&"Return: "+t.returnDate].filter(Boolean).join("\n");closeShare();
+ try{if(navigator.share){await navigator.share({title:"Travel Helper trip overview",text});return;}}catch(e){if(e.name==="AbortError")return;}
+ try{await navigator.clipboard.writeText(text);alert("Trip overview copied. Booking numbers, budgets and notes were excluded.");}catch{downloadBlob(new Blob([text],{type:"text/plain;charset=utf-8"}),fileName("txt"));}
+}
+$("tripCreateForm").addEventListener("submit",e=>{e.preventDefault();const name=$("newTripName").value.trim(),departure=$("newTripDeparture").value,returnDate=$("newTripReturn").value;$("tripCreateError").textContent="";if(!name){$("tripCreateError").textContent="Enter a trip name.";return;}if(departure&&returnDate&&returnDate<departure){$("tripCreateError").textContent="Return date cannot be before departure.";return;}if(!createPlanner({name,type:$("newTripType").value,destination:$("newTripDestination").value.trim(),departure,returnDate}))$("tripCreateError").textContent="Trip could not be saved. Check storage and try again.";});
+$("newTripDeparture").addEventListener("change",()=>{$("newTripReturn").min=$("newTripDeparture").value;});
+$("backupFile").addEventListener("change",e=>readPlannerBackup(e.target.files[0]));
+window.addEventListener("online",refreshStorageStatus);window.addEventListener("offline",refreshStorageStatus);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sidebar").classList.contains("open")){e.preventDefault();closeSidebar();}});
+
 loadTravelerProfile();
 init();
+updateSelectedNavigation('home');
 updateTravelNav();
 </script>
 <script>
